@@ -16,6 +16,7 @@
 | `interface.py` | Interface extraction and the interface field |
 | `adapter.py` | Boundary to the existing `ModalSet` |
 | `ccx_fixtures.py` | Test-fixture writers |
+| `modalsource.py` | Solver-neutral source registry and dispatch (M18.1, §11) |
 
 **Schemas** (in `schemas/`):
 
@@ -24,8 +25,10 @@
 | `aerocase-calculix-import-1.0` | CalculiX import specification |
 | `aerocase-csv-mapping-1.0` | CSV mapping specification |
 | `aerocase-modal-dataset-1.0` | Metadata of the dataset |
+| `aerocase-modal-dataset-1.1` | Metadata of a dataset that carries modal damping (M18.1) |
 | `aerocase-interface-field-1.0` | Metadata of the interface field |
 | `aeroelastic-case-1.1` | Case schema, adding the interface-field format |
+| `aerocase-flutter-run-1.1` | Run schema, adding `structural_damping: {"model": "from_dataset"}` (M18.1) |
 
 ## 1. What the downstream chain needs, and what the sources provide
 
@@ -273,3 +276,175 @@ It imports through the same path as A and B. It is `structurally_validated`, and
 * **Interface matching.** Interface points must coincide with structural points; there is no interpolation. Curved and non-planar lifting surfaces are not coupling-ready, because `ModalSet` is planar.
 * **Full flutter invariance under disguise is not claimed.** No GAF or p–k run is made from imported data in M9.2.
 * **Synthetic plate.** Its deck-mass check is not independent: the generator uses the same consistent-mass routine.
+
+## 11. Common structural modal data interface (M18.1)
+
+**Status:** implemented on 2026-12-21. Preregistration and Amendment A: `docs/m18/M18_1_preregistration.md`. There is
+no `src/` change, and existing bytes are unchanged (see the compatibility paragraph below).
+
+### 11.1 Source registry (`modalsource.py`)
+
+Every source of modal data is an adapter. Each adapter declares its capabilities, `import` and `execute`, and each
+capability is either `implemented` or `planned`. `modalsource.registry()` lists them all:
+
+| Adapter | import | execute | Notes |
+|---|---|---|---|
+| `calculix` | implemented | planned | execution is M18.2 |
+| `csv_mapping` | implemented | – | |
+| `aerocase_modal_npz` | implemented | – | `aerocase-modal-npz/1`, normalised once by `modaldata.build` |
+| `modal_dataset` | implemented | – | Quiver's own `/1` or `/1.1` dataset |
+| `code_aster` | planned | planned | needs a licence review of any MED reader first |
+| `pyfem` | planned | planned | licence and data access are not yet assessed |
+| `nastran_op2` | planned | – | M22 |
+
+A planned capability is refused with `SOURCE_NOT_IMPLEMENTED`. It never yields a partial or guessed import.
+
+`modalsource.load(spec, base_dir)` accepts two kinds of specification:
+* the existing importer specifications, dispatched by their own `schema`. They are unchanged, and their results are
+  byte-identical to a direct importer call.
+* the wrapper `aerocase-modal-source/1`:
+  `{schema, adapter, operation, spec, modal_damping?}`.
+
+Dispatch refusal codes:
+* `SOURCE_UNKNOWN`
+* `OPERATION_UNKNOWN`
+* `SOURCE_NOT_IMPLEMENTED`
+* `SOURCE_CONFLICT`: the wrapper and the inner schema disagree.
+
+### 11.2 Modal-model contract
+
+The contract requires:
+* real normal modes;
+* finite positive frequencies;
+* unique mode ids;
+* one declared global frame.
+
+It refuses complex modes (`COMPLEX_MODES`) and declared local nodal frames (`LOCAL_FRAME_UNRESOLVED`). Neither has
+a supported transformation yet. Local frames are detected in three places:
+* a frame declaration in the specification;
+* a frame declaration in the `meta_json` of a generic NPZ file (only `kind: "global"` is accepted);
+* `*TRANSFORM` in the main CalculiX deck. An `*INCLUDE` file is not followed, and without a deck nothing can be
+  checked.
+
+The global-frame guarantee comes from each format:
+* `aerocase-modal-npz/1` stores vectors in the case's structural frame;
+* the CSV mapping declares its frame explicitly;
+* the CalculiX route accepts no local systems (see above).
+
+Ids must be integers. Integral reals are accepted; any other value is refused with `NONINTEGER_ID`, because a cast
+would merge distinct ids.
+
+**Further input rules:**
+* Ids must be one-dimensional and fit in a signed 64-bit integer.
+* Constrained flags must be booleans or 0 / 1. Any other value is refused with `CONSTRAINED_INVALID`, never coerced.
+* Rotations may hold NaN, never ±inf.
+* An explicit `modal_damping: null` in a wrapper is refused, not ignored.
+
+Stored canonical datasets (`load_dataset`) are checked again on reading: real arrays, integer unique ids, shapes,
+finite coordinates, translations and masses, and positive frequencies. Rotations may hold NaN for undefined
+components.
+
+### 11.3 Prerequisites (`modaldata.prerequisites`)
+
+`modaldata.prerequisites` reports dataset-level prerequisites per quantity: coordinates, translations, rotations,
+constrained flags, frequencies, normalisation, generalised mass and damping.
+
+The possible states are:
+* `provided`
+* `reconstructible`
+* `established_by_evidence`
+* `missing`
+* `invalid`
+* `unsupported`
+* `not_required`
+
+Each state comes with a code and the stage that needs the quantity.
+
+Rotations are labelled by kind:
+* a physical rotation;
+* a supplied slope;
+* a gradient reconstructed from the mesh.
+
+The normalisation detail also gives the native modal coordinate and the native modal mass per mode. Per-mode check
+outcomes are not recorded, only aggregate outcomes; recording them would change the frozen `/1` bytes. The rotation
+kind is known only in memory: after a save and reload it reads `unrecorded`. Recording it also needs a new dataset
+version.
+
+The context level (selected points, frame, planarity, coupling method, the flutter run) is not judged here. It is
+reported as `not_evaluated`, and it is assessed by `adapter.coupling_readiness` and the run preparation. The truth
+table is `tests/data/m18_1/prerequisites_truth.json`, written before the implementation.
+
+`modalsource.provenance(ds)` derives the provenance minimum in memory. It reports:
+* the source adapter;
+* the solver and its version;
+* the analysis type;
+* the source files with their checksums and sizes;
+* the native units;
+* the frame rule.
+
+The field `nulls` lists what the source cannot state. Nothing is written into existing datasets.
+
+### 11.4 Modal damping
+
+**Dataset.** Modal damping per mode is optional:
+* `modaldata.with_damping` or the wrapper field `modal_damping` adds it.
+* Conventions: `viscous_zeta` or `hysteretic_g`.
+* Values must be finite and non-negative, one per mode.
+
+**Formats.** A dataset that carries damping is written as `aerocase-modal-dataset/1.1`. A dataset without damping
+stays `aerocase-modal-dataset/1` and is byte-identical to its earlier form.
+
+**Interface field.** The interface field carries the damping by `mode_id` as an additive field.
+* Documented deviation: the wire id `aerocase-interface-field/1` is kept.
+* Readers before M18.1 ignore the field.
+
+**Run.** A run of schema 1.1 can request `structural_damping: {"model": "from_dataset"}`.
+* It needs `acknowledgements.structural_damping: true` in the run file.
+* The case damping model must be `none`. Any `hysteretic_uniform` model, including g = 0, is refused with
+  `DAMPING_CONFLICT`: the two are never combined and never silently overridden.
+* It is refused if the interface field has no damping, or any retained mode lacks a value (`DAMPING_UNAVAILABLE`).
+* Retained modes are matched by id, never by position.
+
+**Conversion and system.** The conversion is made in one place only, `modaldata.g_from_record`: g = 2ζ for
+`viscous_zeta`, and g is used as given for `hysteretic_g`. The system is B = diag(g m ω) and
+K_hyst = diag(m ω² (1 + i g)), with e^{+iωt}.
+
+**Limitation.** Constant ζ and constant g are equivalent only at each mode's natural frequency, not across a frequency
+band. The run report states this, together with the convention and the per-mode reference frequency.
+
+**Results.** The results record the per-mode g as `g_struct`, a list.
+
+**Check.** A uniform ζ = g/2 reproduces the uniform-g synthetic-plate results bitwise.
+
+### 11.5 Compatibility and oracles
+
+**Byte compatibility.** Two checks cover it:
+* **Recording platform (internal).** The dataset bytes of every existing importer specification are identical to the
+  baselines recorded before any code change. The stored synthetic-plate and public-example flutter results are
+  reproduced bit for bit. Tool: `tools/m18_1/baselines.py`.
+* **Public tests.** The registry path (`modalsource.load`) gives the same dataset bytes and the same interface-field
+  bytes as the direct importer call. These comparisons run in-process and do not depend on stored bytes. The
+  regenerated fields match the stored interface fields of the synthetic plate and the public example to round-off;
+  on the recording platform they match bit for bit.
+
+  These tests are designed to be platform-independent. So far they have been run only on Windows. Linux qualification
+  is M19, and remote CI is blocked.
+
+**Damping end to end.** Two fresh runs of the synthetic plate are made:
+* the case's uniform g = 0.02;
+* case damping `none` with ζ = 0.01 per mode from the dataset.
+
+They give bitwise-identical numerical arrays. Any matrices computed are written to a temporary store, never into the
+checkout.
+
+**Disguise invariance.** The independent reference is the plate generator's full-precision modes
+(`tools/m9_2/build_synthetic_plate.model`). Each route is compared with it:
+* CalculiX `.frd`: ≤ 5e-5, limited by the printed precision of the `.frd` file;
+* CSV, in another unit, frame and per-mode scale: ≤ 1e-12;
+* generic NPZ, written directly from the reference in cm and g, a tilted frame and a declared modal mass: ≤ 1e-12.
+
+The cantilever NPZ re-expression test is a consistency check for rotations, not an independent oracle.
+
+**Tests:**
+* `tests/unit/test_m18_1_modal_interface.py`
+* `tests/unit/test_m18_1_damping.py`

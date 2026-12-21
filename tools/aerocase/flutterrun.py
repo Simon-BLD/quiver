@@ -41,6 +41,8 @@ from .coupling_geom import CouplingError  # noqa: E402
 from .flightstate import FlightStateError, Sweep, resolve_sweeps  # noqa: E402
 
 RUN_SCHEMA = "aerocase-flutter-run/1"
+RUN_SCHEMA_11 = "aerocase-flutter-run/1.1"         # M18.1: adds structural_damping {"model": "from_dataset"}
+RUN_SCHEMA_FILES = {RUN_SCHEMA: "aerocase-flutter-run-1.0.schema.json", RUN_SCHEMA_11: "aerocase-flutter-run-1.1.schema.json"}
 GENERATOR = "tools/aerocase/flutterrun.py (M9.5; M11.2 assessment)"
 # options that flutter3d.analyse / density_continuation / pk_flutter_points apply internally (cannot be configured)
 FIXED_SOLVER = {"max_iter": 200, "oscillatory_tol": 1e-9, "mac_min": 0.9, "max_refine": 10, "continuation_steps": 20,
@@ -127,6 +129,28 @@ class CouplingView:
     ladder: list
     quality: dict
     warnings: list
+    damping: dict | None = None      # M18.1: per-mode g of the coupling's interface field {"g": {mode_id: g}, "record": ...}
+
+
+def _field_damping(inputs: dict) -> dict | None:
+    """Per-mode hysteretic g carried by the coupling's interface field (M18.1), or None. The field file must be the
+    coupling input (same SHA-256); the convention is converted in modaldata.g_from_record only."""
+    from .interface import load_field
+    from .modaldata import g_from_record
+    rec = (inputs or {}).get("interface_field") or {}
+    p = ROOT / rec["path"] if rec.get("path") else None
+    if p is None or not p.is_file() or _sha(p) != rec.get("sha256"):
+        return None
+    F = load_field(p)
+    if F.modal_damping is None:
+        return None
+    g = g_from_record(F.modal_damping, F.meta["damping"]["convention"])
+    return {"g": {int(m): float(v) for m, v in zip(F.mode_id, g)}, "record": F.meta["damping"]}
+
+
+def _g_json(g):
+    """g for JSON records: a number (uniform, unchanged) or a list per retained mode (M18.1)."""
+    return float(g) if np.ndim(g) == 0 else [float(v) for v in np.asarray(g, float)]
 
 
 def coupling_view(path: Path) -> CouplingView:
@@ -140,7 +164,7 @@ def coupling_view(path: Path) -> CouplingView:
                             H_j=c.H_j, H_xj=c.H_xj, H_l=c.H_l, phi_s=c.phi_s, mode_id=[int(m) for m in c.mode_id],
                             freq_hz=np.asarray(c.freq_hz, float), xy=c.field.xyz[:, :2].copy(), constrained=c.field.constrained,
                             aeromesh=c.aeromesh, panelmesh=c.panelmesh, spec=spec, inputs=c.inputs, ladder=c.ladder,
-                            quality=c.quality, warnings=list(c.warnings))
+                            quality=c.quality, warnings=list(c.warnings), damping=_field_damping(c.inputs))
     ops, phi, meta = couplingio.load_operators(path)
     a, _ = couplingio.read(path)
     mp = (ROOT / meta["inputs"]["aero_mesh"]["path"])
@@ -152,7 +176,7 @@ def coupling_view(path: Path) -> CouplingView:
                         freq_hz=a["freq_hz"], xy=a["spline_points"][:n], constrained=a["constrained"],
                         aeromesh=pm.to_aeromesh(label=meta["inputs"]["aero_mesh"]["id"] or ""), panelmesh=pm, spec=meta["spec"],
                         inputs=meta["inputs"], ladder=meta["capability"], quality=meta["quality"],
-                        warnings=list(meta["quality"].get("warnings", [])))
+                        warnings=list(meta["quality"].get("warnings", [])), damping=_field_damping(meta["inputs"]))
 
 
 # -------------------------------------------------------------------------------------------------- modal system
@@ -172,7 +196,8 @@ def modal_system(freq_hz, Qk, rho: float, g: float = 0.0, modal_mass=None, mode_
         M, K, B, Kh = np.diag(m), np.diag(m * w**2), np.diag(g * m * w), np.diag(m * w**2 * (1 + 1j * g)).astype(complex)
     return AeroelasticSystem(M=M, B=B, K=K, K_hyst=Kh, Q=Qk, b_ref=Qk.b_ref, rho=float(rho),
                              dof_names=tuple(f"xi{i}" for i in ids), dof_units=tuple("m" for _ in range(n)), W=M.copy(),
-                             metadata=dict(meta or {}, modes=list(ids), freq_hz=list(map(float, freq_hz)), g_struct=g, rho=float(rho)))
+                             metadata=dict(meta or {}, modes=list(ids), freq_hz=list(map(float, freq_hz)),
+                                           g_struct=g if np.ndim(g) == 0 else _g_json(g), rho=float(rho)))
 
 
 def analyse_modal(table, freq_hz, rho: float, g: float, settings: dict, sweep_V: tuple, modal_mass=None, progress=None):
@@ -268,7 +293,7 @@ class Prepared:
     retained: list
     sel: list
     freq_hz: np.ndarray
-    g: float
+    g: float                       # uniform hysteretic g, or (M18.1) an array per retained mode
     b_ref: float
     settings: dict
     sweeps: list
@@ -284,11 +309,12 @@ def load_run(path) -> tuple[dict, Path]:
     from .schema import Validator
     path = Path(path)
     run = json.loads(path.read_text(encoding="utf-8"))
-    sv = Validator(json.loads((ROOT / "schemas/aerocase-flutter-run-1.0.schema.json").read_text(encoding="utf-8")))
+    sch = run.get("schema")
+    sv = Validator(json.loads((ROOT / "schemas" / RUN_SCHEMA_FILES.get(sch, RUN_SCHEMA_FILES[RUN_SCHEMA])).read_text(encoding="utf-8")))
     errs = sv.errors(run)
-    if errs or run.get("schema") != RUN_SCHEMA:
+    if errs or sch not in RUN_SCHEMA_FILES:
         raise RunError([_p("RUN_INVALID", e.get("path", ""), e.get("message", "")) for e in errs] or
-                       [_p("RUN_INVALID", "/schema", f"expected {RUN_SCHEMA!r}")])
+                       [_p("RUN_INVALID", "/schema", f"expected one of {sorted(RUN_SCHEMA_FILES)}")])
     return run, path.parent
 
 
@@ -431,6 +457,26 @@ def prepare(run_path, resolve_matrices: bool = True) -> Prepared:
     if g != 0.0 and not acks.get("structural_damping"):
         P.append(_p("STRUCTURAL_DAMPING_UNVERIFIED", "/structure/damping", f"g = {g}: structural damping is implemented "
                     "(p-k viscous equivalent g omega) but not exercised in a verified 3-D chain; acknowledge it explicitly"))
+    sd = run.get("structural_damping")
+    if sd is not None and sd.get("model") == "from_dataset":        # M18.1, Amendment A.6
+        missing = [m for m in retained if cv.damping is None or m not in cv.damping["g"]]
+        if dm["model"] != "none":                    # review B F14: any uniform model conflicts, g = 0 included
+            P.append(_p("DAMPING_CONFLICT", "/structural_damping", f"the case selects the damping model {dm['model']!r} "
+                        f"(g = {dm.get('g', 0.0)}) and the run selects the modal dataset's damping; the case model must "
+                        "be 'none' (never combined, never silently overridden)"))
+        elif cv.damping is None or missing:
+            P.append(_p("DAMPING_UNAVAILABLE", "/structural_damping", "the run selects the modal dataset's damping, but the "
+                        "coupling's interface field carries none" + (f" for modes {missing}" if cv.damping else "")
+                        + " (or its file is not the coupling input)"))
+        elif sel:
+            if not acks.get("structural_damping"):
+                P.append(_p("STRUCTURAL_DAMPING_UNVERIFIED", "/structural_damping", "per-mode structural damping from the "
+                            "modal dataset is not exercised in a verified 3-D chain; acknowledge it explicitly"))
+            g = np.array([cv.damping["g"][m] for m in retained], float)
+            rec = cv.damping["record"]
+            W.append(f"structural damping from the modal dataset ({rec['convention']}; source: {rec.get('source')}): per-mode "
+                     f"g = {_g_json(g)} for modes {retained}; constant zeta and constant g are equivalent (g = 2 zeta) only at "
+                     "each mode's natural frequency (e^{+i omega t}; B = g m omega, K_hyst = m omega^2 (1 + i g))")
     if st["preload"]["included"]:
         P.append(_p("UNSUPPORTED_SOLVER_OPTION", "/structure/preload", "preload / geometric stiffness not implemented"))
     # ---- flight states
@@ -507,8 +553,8 @@ def flutter_level(prep: Prepared) -> dict:
     unverified = []
     if lad.get(5, {}).get("status") == "available_unverified":
         unverified.append("DLM geometry not verified (acknowledged)")
-    if prep.g != 0.0:
-        unverified.append(f"structural damping g = {prep.g} not exercised in a verified 3-D chain (acknowledged)")
+    if np.any(np.asarray(prep.g) != 0.0):
+        unverified.append(f"structural damping g = {_g_json(prep.g)} not exercised in a verified 3-D chain (acknowledged)")
     return {"level": 8, "name": "flutter_executable", "status": "available_unverified" if unverified else "verified",
             "reasons": unverified or ["every numerical dependency is verified for this case"]}
 
@@ -531,7 +577,7 @@ def plan_record(prep: Prepared) -> dict:
     cv = prep.cv
     return {"run": prep.run["id"], "case": _rel(prep.case_path), "case_status": prep.validation["status"],
             "coupling": {"source": cv.source, "method": cv.method, "level7": next(l["status"] for l in prep.ladder if l["level"] == 7)},
-            "retained_modes": prep.retained, "freq_hz": prep.freq_hz.tolist(), "g_struct": prep.g, "b_ref_m": prep.b_ref,
+            "retained_modes": prep.retained, "freq_hz": prep.freq_hz.tolist(), "g_struct": _g_json(prep.g), "b_ref_m": prep.b_ref,
             "sweeps": [{"id": s.id, "mach": s.mach, "rho_kg_m3": s.rho, "V": [s.V_start or "auto", s.V_end, s.dV],
                         "matched_point_V_m_s": s.matched_V, "convention": s.convention} for s in prep.sweeps],
             "aero_matrices": mats, "compute": cp, "flutter_executable": flutter_level(prep),
@@ -945,7 +991,7 @@ def postprocess(prep: Prepared, sw: Sweep, tab, s, fa, status: str, err: str | N
                                  V_grid_m_s=[float(V[0]), float(V[-1])] if V is not None else [sw.V_start, sw.V_end],
                                  units={"V": "m/s", "rho": "kg/m^3", "q": "Pa", "f": "Hz", "k": "-", "b_ref": "m"}),
         "structure": {"mode_id": prep.retained, "freq_hz": prep.freq_hz.tolist(), "modal_mass_kg": [1.0] * len(prep.retained),
-                      "normalisation": cv.quality.get("normalisation", {}), "g_struct": prep.g,
+                      "normalisation": cv.quality.get("normalisation", {}), "g_struct": _g_json(prep.g),
                       "damping_pk": "viscous equivalent B = g m omega (flutter3d convention); k-method K (1 + i g)",
                       "in_plane_modes": inplane, "interface_field": cv.inputs.get("interface_field")},
         "aerodynamics": {"kernel": prep.settings["kernel"], "symmetry": prep.settings["symmetry"], "steady": prep.settings["steady"],

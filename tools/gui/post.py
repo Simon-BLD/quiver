@@ -147,7 +147,8 @@ class Ctx:
         self.rho = float(self.meta["flight_condition"]["rho_kg_m3"])
         self.mach = float(self.meta["flight_condition"]["mach"])
         self.b_ref = float(self.meta["aerodynamics"]["b_ref_m"])
-        self.g_struct = float(self.meta["structure"].get("g_struct", 0.0) or 0.0)
+        gs = self.meta["structure"].get("g_struct", 0.0)              # uniform g, or a list per retained mode (M18.1)
+        self.g_struct = float(gs or 0.0) if np.ndim(gs) == 0 else np.asarray(gs, float)
         self.freq_hz = np.asarray(self.a["freq_hz"], float)
         m = D.AGARD_RUN.match(run_id)
         self.model = m.group(1) if (m and str(self.cls.get("class", "")).startswith("benchmark")) else None

@@ -1,0 +1,75 @@
+{
+ "schema": "quiver-m18_1-prerequisites-truth/1",
+ "written": "2026-12-21, before the M18.1 implementation (docs/m18/M18_1_preregistration.md, Amendment A.4)",
+ "states": ["provided", "reconstructible", "established_by_evidence", "missing", "invalid", "unsupported", "not_required"],
+ "required_levels": {"dataset": "needed for structurally_validated", "coupling": "needed by every coupling method (context level decides the method)", "coupling:ips_rot": "needed only by IPS-R", "none": "optional"},
+ "fixtures": {
+  "plate_calculix": {"spec": "cases/synthetic_plate/plate.calculix.json", "adapter": "calculix"},
+  "lawing_csv": {"spec": "examples/public/light_aircraft_wing/model/lawing.csvmap.json", "adapter": "csv_mapping"},
+  "cantilever_npz": {"file": "cases/synthetic_cantilever/synthetic_cantilever_modes.npz", "adapter": "aerocase_modal_npz"}
+ },
+ "base_expectations": {
+  "plate_calculix": {
+   "coordinates": {"state": "provided", "code": null, "required": "dataset"},
+   "translations": {"state": "provided", "code": null, "required": "dataset"},
+   "rotations": {"state": "reconstructible", "code": "ROTATION_RECONSTRUCTIBLE_FROM_MESH", "required": "coupling:ips_rot"},
+   "constrained": {"state": "provided", "code": null, "required": "coupling"},
+   "frequencies": {"state": "provided", "code": null, "required": "dataset"},
+   "normalisation": {"state": "established_by_evidence", "code": "NORMALISATION_SOLVER_GENERALIZED_MASS", "required": "dataset", "production_eligible": true},
+   "generalized_mass": {"state": "established_by_evidence", "code": "NORMALISATION_SOLVER_GENERALIZED_MASS", "required": "dataset"},
+   "generalized_stiffness": {"state": "reconstructible", "code": "GENERALIZED_STIFFNESS_DERIVED", "required": "none"},
+   "damping": {"state": "not_required", "code": "DAMPING_ABSENT_OPTIONAL", "required": "none"},
+   "connectivity": {"state": "provided", "code": null, "required": "none"},
+   "units": {"state": "provided", "code": null, "required": "dataset"},
+   "frame": {"state": "provided", "code": null, "required": "dataset"},
+   "provenance": {"state": "provided", "code": null, "required": "dataset", "nulls": []}
+  },
+  "lawing_csv": {
+   "coordinates": {"state": "provided", "code": null, "required": "dataset"},
+   "translations": {"state": "provided", "code": null, "required": "dataset"},
+   "rotations": {"state": "missing", "code": "ROTATION_ABSENT_NO_CONNECTIVITY", "required": "coupling:ips_rot"},
+   "constrained": {"state": "provided", "code": null, "required": "coupling"},
+   "frequencies": {"state": "provided", "code": null, "required": "dataset"},
+   "normalisation": {"state": "established_by_evidence", "code": "NORMALISATION_SOLVER_GENERALIZED_MASS", "required": "dataset", "production_eligible": true},
+   "generalized_mass": {"state": "established_by_evidence", "code": "NORMALISATION_SOLVER_GENERALIZED_MASS", "required": "dataset"},
+   "generalized_stiffness": {"state": "reconstructible", "code": "GENERALIZED_STIFFNESS_DERIVED", "required": "none"},
+   "damping": {"state": "not_required", "code": "DAMPING_ABSENT_OPTIONAL", "required": "none"},
+   "connectivity": {"state": "missing", "code": "CONNECTIVITY_ABSENT", "required": "none"},
+   "units": {"state": "provided", "code": null, "required": "dataset"},
+   "frame": {"state": "provided", "code": null, "required": "dataset"},
+   "provenance": {"state": "provided", "code": null, "required": "dataset", "nulls": ["solver", "solver_version"]}
+  },
+  "cantilever_npz": {
+   "coordinates": {"state": "provided", "code": null, "required": "dataset"},
+   "translations": {"state": "provided", "code": null, "required": "dataset"},
+   "rotations": {"state": "provided", "code": null, "required": "coupling:ips_rot"},
+   "constrained": {"state": "provided", "code": null, "required": "coupling"},
+   "frequencies": {"state": "provided", "code": null, "required": "dataset"},
+   "normalisation": {"state": "established_by_evidence", "code": "NORMALISATION_DECLARED", "required": "dataset", "production_eligible": true,
+                     "note": "declared modal_mass 1.0 lbf*s^2/in in the file's meta_json; cross-checks: lumped (incomplete) translational mass gives phi^T L phi = 1 and off-diagonal 6e-16 (hand check before implementation); a declaration is never independent proof"},
+   "generalized_mass": {"state": "established_by_evidence", "code": "NORMALISATION_DECLARED", "required": "dataset"},
+   "generalized_stiffness": {"state": "reconstructible", "code": "GENERALIZED_STIFFNESS_DERIVED", "required": "none"},
+   "damping": {"state": "not_required", "code": "DAMPING_ABSENT_OPTIONAL", "required": "none"},
+   "connectivity": {"state": "missing", "code": "CONNECTIVITY_ABSENT", "required": "none"},
+   "units": {"state": "provided", "code": null, "required": "dataset"},
+   "frame": {"state": "provided", "code": null, "required": "dataset"},
+   "provenance": {"state": "provided", "code": null, "required": "dataset", "nulls": ["solver", "solver_version"]}
+  }
+ },
+ "variants": [
+  {"id": "V1", "fixture": "plate_calculix", "change": "non-finite translation (NaN) in the second mode", "stage": "build", "codes": ["MISSING_COMPONENT"]},
+  {"id": "V2", "fixture": "plate_calculix", "change": "one frequency set to 0", "stage": "build", "codes": ["NONPHYSICAL_FREQUENCY"]},
+  {"id": "V3", "fixture": "plate_calculix", "change": "frequency record empty (missing frequencies)", "stage": "build", "codes": ["SHAPE"]},
+  {"id": "V4", "fixture": "plate_calculix", "change": "solver generalised masses scaled by 1.1 (the .dat and deck-mass cross-checks then fail)", "stage": "prerequisites", "expect": {"normalisation": {"state": "invalid", "code": "NORMALISATION_CHECK_FAILED", "production_eligible": false}}, "level": "parsed"},
+  {"id": "V5", "fixture": "cantilever_npz", "change": "raw record with only the lumped (incomplete) mass as evidence, no declaration", "stage": "prerequisites", "expect": {"normalisation": {"state": "missing", "code": "NORMALISATION_UNESTABLISHED", "production_eligible": false}, "generalized_mass": {"state": "missing", "code": "NORMALISATION_UNESTABLISHED"}, "generalized_stiffness": {"state": "missing", "code": "NORMALISATION_UNESTABLISHED"}}, "level": "parsed"},
+  {"id": "V6", "fixture": "plate_calculix", "change": "elements replaced by quad4 (corner nodes of each quad8)", "stage": "prerequisites", "expect": {"rotations": {"state": "unsupported", "code": "SLOPES_ELEMENT_FAMILY_UNSUPPORTED"}}, "level": "structurally_validated"},
+  {"id": "V7", "fixture": "cantilever_npz", "change": "constrained array removed", "stage": "prerequisites", "expect": {"constrained": {"state": "missing", "code": "CONSTRAINED_UNAVAILABLE"}}, "level": "structurally_validated"},
+  {"id": "V8", "fixture": "cantilever_npz", "change": "constrained array explicitly all false", "stage": "prerequisites", "expect": {"constrained": {"state": "provided", "code": null}}, "level": "structurally_validated"},
+  {"id": "V9", "fixture": "cantilever_npz", "change": "translation stored as complex", "stage": "build", "codes": ["COMPLEX_MODES"]},
+  {"id": "V10", "fixture": "plate_calculix", "change": "modal damping viscous_zeta [0, 0.01, 0.02, 0.005, 0.03] added", "stage": "prerequisites", "expect": {"damping": {"state": "provided", "code": null}}, "level": "structurally_validated"},
+  {"id": "V11", "fixture": "plate_calculix", "change": "modal damping with a negative value", "stage": "build", "codes": ["DAMPING_INVALID"]},
+  {"id": "V12", "fixture": "plate_calculix", "change": "modal damping of wrong length (4 values for 5 modes)", "stage": "build", "codes": ["DAMPING_INVALID"]},
+  {"id": "V13", "fixture": "plate_calculix", "change": "modal damping with unknown convention", "stage": "build", "codes": ["DAMPING_INVALID"]},
+  {"id": "V14", "fixture": "lawing_csv", "change": "mapping frame declared as local nodal frames", "stage": "build", "codes": ["LOCAL_FRAME_UNRESOLVED"]}
+ ]
+}

@@ -32,6 +32,11 @@ from . import units
 from .frames import FrameError
 
 SCHEMA = "aerocase-modal-dataset/1"
+#: M18.1: written only when a dataset carries an M18.1 feature (modal damping); otherwise /1, byte-identical to before
+SCHEMA_11 = "aerocase-modal-dataset/1.1"
+DAMPING_CONVENTIONS = ("viscous_zeta", "hysteretic_g")
+#: element families for which slopes can be reconstructed from the mesh (interface.py, docs/modal_import.md §5)
+SLOPE_FAMILIES = ("quad8", "hex20")
 ORTHO_TOL = 1e-10
 
 
@@ -103,6 +108,8 @@ class ModalDataset:
     elements: dict = field(default_factory=dict)
     mass_matrix: object = None          # scipy sparse (n x n, SI, canonical node order) or None; not serialised
     node_sets: dict = field(default_factory=dict)   # source node sets (e.g. deck NSETs), in memory only
+    modal_damping: np.ndarray | None = None          # M18.1, (m,), in the convention of meta["damping"]; schema /1.1 only
+    rotation_representation: str | None = None       # as supplied to build (rotation_vector | surface_slopes); in memory only
 
     @property
     def n_points(self):
@@ -131,9 +138,17 @@ class ModalDataset:
 def check_raw(raw) -> list:
     """Structural checks of a raw record (native units). Returns problems (empty = acceptable)."""
     P = []
+    src0 = raw.get("source_label", "dataset")
+    cx = [k for k in ("xyz", "translation", "rotation") if raw.get(k) is not None and np.iscomplexobj(np.asarray(raw[k]))]
+    if cx:                       # M18.1 contract (Amendment A.1): never cast complex values to real (that drops the phase)
+        return [problem("COMPLEX_MODES", src0, f"complex values in {cx}", "only real normal modes are supported; "
+                        "complex modes (non-proportional damping, gyroscopic systems) need a different structural model")]
     pid = np.asarray(raw["point_id"])
     n = len(pid)
     src = raw.get("source_label", "dataset")
+    P += _integer_id_problems(raw["point_id"], "point_id", src) + _integer_id_problems(raw["mode_id"], "mode_id", src)
+    if P:                        # uniqueness below is only meaningful on integer ids
+        return P
     u, c = np.unique(pid, return_counts=True)
     if (c > 1).any():
         P.append(problem("DUPLICATE_POINT_ID", src, f"{int((c > 1).sum())} duplicate point ids, e.g. {u[c > 1][:5].tolist()}",
@@ -168,6 +183,15 @@ def check_raw(raw) -> list:
         Rt = np.asarray(raw["rotation"], float)
         if Rt.shape != (n, 3, m):
             P.append(problem("SHAPE", src, f"rotation has shape {Rt.shape}, expected ({n}, 3, {m})"))
+        elif np.any(np.isinf(Rt)):
+            P.append(problem("NONFINITE", src, "infinite rotation components",
+                             "undefined components are NaN; infinite values are never accepted"))
+    if raw.get("constrained") is not None:                 # review C F3: never coerce 2, -1 or NaN to True
+        C = np.asarray(raw["constrained"])
+        ok = C.shape == (n,) and (C.dtype.kind == "b" or (C.dtype.kind in "iuf" and np.all(np.isin(C, (0, 1)))))
+        if not ok:
+            P.append(problem("CONSTRAINED_INVALID", src, f"constrained must be (n,) booleans or 0 / 1 (shape {C.shape}, "
+                             f"dtype {C.dtype})", "flag each point as constrained (1 / true) or free (0 / false)"))
     return P
 
 
@@ -335,6 +359,7 @@ def build(raw, *, length_unit, frame=None, evidence=(), sign_rule="as_provided",
     Tc = np.einsum("ij,njm->nim", R, Tn)
     rot = None
     rep = rotation_representation or raw.get("rotation_representation")
+    rep_used = None
     if raw.get("rotation") is not None:
         Rn = np.asarray(raw["rotation"], float)
         if rep == "surface_slopes":                        # (dw/dx, dw/dy, -) in the native frame -> rotation vector
@@ -343,6 +368,7 @@ def build(raw, *, length_unit, frame=None, evidence=(), sign_rule="as_provided",
             raise ModalImportError([problem("ROTATION_REPRESENTATION", "rotation", f"unknown representation {rep!r}",
                                             "rotation_vector or surface_slopes")])
         rot = rotate_partial(R, Rn)
+        rep_used = rep
     ev = list(evidence)
     nm = normalize(mode_id, Tc, rot, ev, L, tolerances)
     s = np.array(nm["scale_translation"])
@@ -383,7 +409,172 @@ def build(raw, *, length_unit, frame=None, evidence=(), sign_rule="as_provided",
     })
     return ModalDataset(point_id=np.asarray(raw["point_id"], int), xyz=xyz, translation=Tc, rotation=rot, freq_hz=f_hz,
                         mode_id=mode_id, generalized_mass_kg=gm, constrained=None if con is None else np.asarray(con, bool),
-                        meta=md, generalized_stiffness_N_m=gk, elements=raw.get("elements") or {})
+                        meta=md, generalized_stiffness_N_m=gk, elements=raw.get("elements") or {},
+                        rotation_representation=rep_used)
+
+
+# ----------------------------------------------------------------------------------------- M18.1: modal damping
+def damping_problems(damping, n_modes: int) -> list:
+    """Checks of a modal-damping record {"values": (m,), "convention": viscous_zeta | hysteretic_g, "source": str}."""
+    P = []
+    if not isinstance(damping, dict):
+        return [problem("DAMPING_INVALID", "modal_damping", "the damping record must be an object")]
+    conv = damping.get("convention")
+    if not isinstance(conv, str) or conv not in DAMPING_CONVENTIONS:
+        P.append(problem("DAMPING_INVALID", "modal_damping/convention", f"unknown convention {conv!r}",
+                         f"one of {DAMPING_CONVENTIONS}"))
+    raw_v = damping.get("values")
+    if isinstance(raw_v, np.ndarray):
+        ok_type = raw_v.dtype.kind in "iuf"
+    else:
+        ok_type = isinstance(raw_v, (list, tuple)) and all(
+            isinstance(x, (int, float, np.integer, np.floating)) and not isinstance(x, (bool, np.bool_)) for x in raw_v)
+    if not ok_type:
+        return P + [problem("DAMPING_INVALID", "modal_damping/values", "values must be a list of numbers (no strings, "
+                            "booleans or nested lists)")]
+    v = np.asarray(raw_v, float)
+    if v.shape != (n_modes,):
+        P.append(problem("DAMPING_INVALID", "modal_damping/values", f"{v.size} damping values for {n_modes} modes",
+                         "one value per mode, in the dataset's mode order"))
+    elif not np.all(np.isfinite(v)) or np.any(v < 0):
+        P.append(problem("DAMPING_INVALID", "modal_damping/values", f"non-finite or negative damping {v.tolist()}",
+                         "damping values must be finite and >= 0 (negative damping is never accepted as an input)"))
+    elif conv in DAMPING_CONVENTIONS:
+        with np.errstate(over="ignore"):
+            g = 2.0 * v if conv == "viscous_zeta" else v
+        if not np.all(np.isfinite(g)):
+            P.append(problem("DAMPING_INVALID", "modal_damping/values", "the loss factor g = 2 zeta overflows",
+                             "damping values must give a finite loss factor"))
+    src_ = damping.get("source")
+    if not isinstance(src_, str) or not src_.strip():
+        P.append(problem("DAMPING_INVALID", "modal_damping/source", "the source of the damping values is not stated",
+                         "cite the test, the solver output or the assumption the values come from"))
+    return P
+
+
+def with_damping(ds: ModalDataset, damping) -> ModalDataset:
+    """Copy of ``ds`` carrying per-mode damping (schema /1.1). The values are kept in their own convention; the conversion
+    g = 2 zeta happens in one place only (``hysteretic_g``). Equivalence of a constant zeta and a constant g holds only at
+    each mode's natural frequency (e^{+i omega t}; B = g m omega, K_hyst = m omega^2 (1 + i g))."""
+    P = damping_problems(damping, ds.n_modes)
+    if P:
+        raise ModalImportError(P)
+    import copy
+    md = copy.deepcopy(ds.meta)
+    md["schema"] = SCHEMA_11
+    md["availability"] = dict(md["availability"], modal_damping=True)
+    md["damping"] = {"convention": damping["convention"], "source": damping["source"],
+                     "evidence": damping.get("evidence"), "mode_id": ds.mode_id.astype(int).tolist(),
+                     "reference_frequency": "the natural frequency of each mode",
+                     "note": "constant viscous zeta and constant hysteretic g are equivalent (g = 2 zeta) only at that frequency"}
+    return ModalDataset(point_id=ds.point_id, xyz=ds.xyz, translation=ds.translation, rotation=ds.rotation, freq_hz=ds.freq_hz,
+                        mode_id=ds.mode_id, generalized_mass_kg=ds.generalized_mass_kg, constrained=ds.constrained, meta=md,
+                        generalized_stiffness_N_m=ds.generalized_stiffness_N_m, elements=ds.elements,
+                        mass_matrix=ds.mass_matrix, node_sets=ds.node_sets,
+                        modal_damping=np.asarray(damping["values"], float).copy(),
+                        rotation_representation=ds.rotation_representation)
+
+
+def g_from_record(values, convention: str) -> np.ndarray:
+    """THE single conversion point (Amendment A.6): hysteretic_g as given; viscous_zeta -> g = 2 zeta."""
+    v = np.asarray(values, float)
+    if convention in ("hysteretic_g", "viscous_zeta"):
+        with np.errstate(over="ignore"):
+            g = v.copy() if convention == "hysteretic_g" else 2.0 * v
+        if not np.all(np.isfinite(g)):
+            raise ModalImportError([problem("DAMPING_INVALID", "modal_damping/values", "non-finite loss factor g")])
+        return g
+    raise ModalImportError([problem("DAMPING_INVALID", "modal_damping/convention", f"unknown convention {convention!r}")])
+
+
+def hysteretic_g(ds: ModalDataset) -> np.ndarray | None:
+    """Per-mode hysteretic loss factor g of the dataset (via g_from_record), or None."""
+    if ds.modal_damping is None:
+        return None
+    return g_from_record(ds.modal_damping, ds.meta["damping"]["convention"])
+
+
+# ------------------------------------------------------------------------------- M18.1: provenance and prerequisites
+ADAPTER_OF_IMPORTER = {"tools/aerocase/importers.import_calculix": "calculix", "tools/aerocase/importers.import_csv": "csv_mapping",
+                       "tools/aerocase/modalsource.npz_adapter": "aerocase_modal_npz"}
+
+
+def common_provenance(ds: ModalDataset) -> dict:
+    """Common provenance minimum (Amendment A.5), DERIVED in memory from the existing meta (never written into /1 files).
+    ``nulls`` lists the fields the source cannot state."""
+    pv = ds.meta.get("provenance", {})
+    solver = pv.get("solver") or {}
+    files = [{"role": f.get("role"), "sha256": f.get("sha256"), "bytes": f.get("bytes")} for f in pv.get("source_files", [])]
+    out = {"source": ADAPTER_OF_IMPORTER.get(pv.get("importer"), pv.get("importer")), "solver": solver.get("name"),
+           "solver_version": solver.get("version"), "analysis": "real normal modes", "files": files,
+           "units": ds.meta.get("units", {}).get("native"), "frame": (ds.meta.get("transform") or {}).get("rule")}
+    out["nulls"] = [k for k in ("source", "solver", "solver_version", "units", "frame") if out[k] in (None, {}, "")]
+    if not files:
+        out["nulls"].append("files")
+    return out
+
+
+def _q(state, code=None, required="none", **kw):
+    return dict(state=state, code=code, required=required, **kw)
+
+
+def prerequisites(ds: ModalDataset) -> dict:
+    """Dataset-level prerequisites per quantity (Amendment A.4). States: provided | reconstructible |
+    established_by_evidence | missing | invalid | unsupported | not_required. The CONTEXT level (selected points, frame,
+    planarity, coupling method, augmentation; the flutter run) is NOT assessed here: it is reported by
+    adapter.coupling_readiness and by the run preparation, and appears here as 'not_evaluated'."""
+    out = {"coordinates": _q("provided", required="dataset"), "translations": _q("provided", required="dataset")}
+    if ds.rotation is not None:
+        defined = [bool(np.all(np.isfinite(ds.rotation[:, c, :]))) for c in range(3)]
+        out["rotations"] = _q("provided", None if all(defined) else "ROTATION_COMPONENTS_PARTIAL", "coupling:ips_rot",
+                              kind={"rotation_vector": "physical_rotation", "surface_slopes": "supplied_slopes"}.get(
+                                  ds.rotation_representation, "unrecorded"), components_defined=defined)
+    elif any(f in SLOPE_FAMILIES for f in ds.elements):
+        out["rotations"] = _q("reconstructible", "ROTATION_RECONSTRUCTIBLE_FROM_MESH", "coupling:ips_rot",
+                              kind="reconstructed_gradient")
+    elif ds.elements:
+        out["rotations"] = _q("unsupported", "SLOPES_ELEMENT_FAMILY_UNSUPPORTED", "coupling:ips_rot",
+                              families=sorted(ds.elements))
+    else:
+        out["rotations"] = _q("missing", "ROTATION_ABSENT_NO_CONNECTIVITY", "coupling:ips_rot")
+    out["constrained"] = (_q("provided", required="coupling") if ds.constrained is not None
+                          else _q("missing", "CONSTRAINED_UNAVAILABLE", "coupling"))
+    out["frequencies"] = (_q("provided", required="dataset") if np.all(np.isfinite(ds.freq_hz) & (ds.freq_hz > 0))
+                          else _q("invalid", "NONPHYSICAL_FREQUENCY", "dataset"))
+    nm = ds.meta["normalization"]
+    failed = [c["name"] for c in nm["checks"] if not c["pass"]]
+    code = {"solver_generalized_mass": "NORMALISATION_SOLVER_GENERALIZED_MASS", "mass_matrix": "NORMALISATION_MASS_MATRIX",
+            "declared": "NORMALISATION_DECLARED"}.get(nm["status"])
+    detail = dict(production_eligible=bool(nm.get("production_eligible")), evidence_kind=nm.get("source_kind"),
+                  scale=nm.get("scale_translation"), checks=[(c["name"], c["pass"]) for c in nm["checks"]],
+                  modal_coordinate=ds.meta.get("modal_coordinate"),
+                  native_modal_mass_kg=(None if nm["status"] == "unestablished" else
+                                        (1.0 / np.asarray(nm["scale_translation"], float) ** 2).tolist()),
+                  per_mode_checks="not recorded (aggregate outcomes only; a per-mode record needs a new dataset version)",
+                  not_checkable=nm.get("not_checkable", []))
+    if nm["status"] == "unestablished":
+        out["normalisation"] = _q("missing", "NORMALISATION_UNESTABLISHED", "dataset", **detail)
+        out["generalized_mass"] = _q("missing", "NORMALISATION_UNESTABLISHED", "dataset")
+    elif failed:
+        out["normalisation"] = _q("invalid", "NORMALISATION_CHECK_FAILED", "dataset", failed=failed, **detail)
+        out["generalized_mass"] = _q("invalid", "NORMALISATION_CHECK_FAILED", "dataset")
+    else:
+        out["normalisation"] = _q("established_by_evidence", code, "dataset", **detail)
+        out["generalized_mass"] = _q("established_by_evidence", code, "dataset")
+    out["generalized_stiffness"] = (_q("reconstructible", "GENERALIZED_STIFFNESS_DERIVED") if ds.generalized_stiffness_N_m is not None
+                                    else _q("missing", "NORMALISATION_UNESTABLISHED"))
+    out["damping"] = (_q("provided", convention=ds.meta["damping"]["convention"]) if ds.modal_damping is not None
+                      else _q("not_required", "DAMPING_ABSENT_OPTIONAL"))
+    out["connectivity"] = _q("provided") if ds.elements else _q("missing", "CONNECTIVITY_ABSENT")
+    out["units"] = (_q("provided", required="dataset") if ds.meta.get("units", {}).get("native")
+                    else _q("missing", "UNITS_UNDECLARED", "dataset"))
+    out["frame"] = (_q("provided", required="dataset") if ds.meta.get("transform") else _q("missing", "FRAME_UNDECLARED", "dataset"))
+    pv = common_provenance(ds)
+    out["provenance"] = (_q("provided", required="dataset", nulls=[k for k in pv["nulls"] if k in ("solver", "solver_version")])
+                         if "files" not in pv["nulls"] else _q("missing", "PROVENANCE_NO_FILES", "dataset", nulls=pv["nulls"]))
+    return {"quantities": out, "level": readiness(ds)["level"], "context": "not_evaluated",
+            "met": not any(q["required"] == "dataset" and q["state"] in ("missing", "invalid", "unsupported")
+                           for q in out.values())}
 
 
 def readiness(ds: ModalDataset) -> dict:
@@ -433,6 +624,8 @@ def dataset_bytes(ds: ModalDataset) -> bytes:
         a["constrained"] = ds.constrained
     if ds.generalized_stiffness_N_m is not None:
         a["generalized_stiffness_N_m"] = ds.generalized_stiffness_N_m
+    if ds.modal_damping is not None:                      # M18.1: only in /1.1 datasets
+        a["modal_damping"] = ds.modal_damping
     for fam, e in sorted(ds.elements.items()):
         a[f"elements_{fam}_ids"] = np.asarray(e["ids"], np.int64)
         a[f"elements_{fam}_conn"] = np.asarray(e["conn"], np.int64)
@@ -440,12 +633,103 @@ def dataset_bytes(ds: ModalDataset) -> bytes:
     return _npz_bytes(a)
 
 
+def _integer_id_problems(ids, name: str, src: str) -> list:
+    """Ids must be integers (or integral, finite reals) so that the cast to int is exact (review B F3)."""
+    a = np.asarray(ids)
+    if a.ndim != 1:
+        return [problem("SHAPE", f"{src}/{name}", f"{name} must be one-dimensional, not of shape {a.shape}")]
+    if a.dtype.kind in "iu":
+        if a.size == 0 or (int(a.min()) >= -(2**63) and int(a.max()) <= 2**63 - 1):    # review C F4: int64 range
+            return []
+        return [problem("NONINTEGER_ID", f"{src}/{name}", f"{name} values exceed the signed 64-bit range")]
+    if a.dtype.kind == "f" and np.all(np.isfinite(a)) and np.all(a == np.round(a)) and np.all(np.abs(a) < 2.0**53):
+        return []
+    return [problem("NONINTEGER_ID", f"{src}/{name}", f"{name} values are not integers (dtype {a.dtype})",
+                    "ids must be integers; a cast would merge distinct ids")]
+
+
+def damping_record_problems(rec, values, mode_id, where: str) -> list:
+    """Stored damping record (meta 'damping' + array) of a /1.1 dataset or an interface field (review B F2, F7, F11)."""
+    if not isinstance(rec, dict):
+        return [problem("DAMPING_INVALID", where, "meta 'damping' must be an object")]
+    P = damping_problems({"values": np.asarray(values), "convention": rec.get("convention"), "source": rec.get("source")},
+                         len(mode_id))
+    if rec.get("mode_id") != np.asarray(mode_id).astype(int).tolist():
+        P.append(problem("DAMPING_INVALID", where, f"damping mode ids {rec.get('mode_id')} differ from the file's mode ids "
+                         f"{np.asarray(mode_id).astype(int).tolist()}"))
+    for k in ("reference_frequency", "note"):
+        if not isinstance(rec.get(k), str) or not rec[k]:
+            P.append(problem("DAMPING_INVALID", where, f"meta 'damping' lacks {k!r}"))
+    return P
+
+
+def canonical_problems(a: dict, src: str) -> list:
+    """Contract checks of a stored canonical dataset (Amendment A.1, review B F1): real arrays, integer unique ids,
+    consistent shapes, finite coordinates / translations / masses, positive frequencies. Rotations may hold NaN
+    (undefined components) but never +-inf."""
+    need = ("point_id", "xyz", "translation", "freq_hz", "mode_id", "generalized_mass_kg")
+    miss = [k for k in need if k not in a]
+    if miss:
+        return [problem("SCHEMA", src, f"missing arrays {miss}")]
+    cx = [k for k, v in a.items() if isinstance(v, np.ndarray) and np.iscomplexobj(v)]
+    if cx:
+        return [problem("COMPLEX_MODES", src, f"complex values in {cx}", "only real normal modes are supported")]
+    num = ("xyz", "translation", "freq_hz", "generalized_mass_kg", "rotation", "generalized_stiffness_N_m", "modal_damping")
+    bad = [k for k in num if k in a and a[k].dtype.kind not in "iuf"]       # review C F6: no strings / objects
+    if bad:
+        return [problem("DAMPING_INVALID" if bad == ["modal_damping"] else "SHAPE", src, f"non-numeric arrays {bad}")]
+    P = _integer_id_problems(a["point_id"], "point_id", src) + _integer_id_problems(a["mode_id"], "mode_id", src)
+    fams = {k[len("elements_"):-len("_ids")] for k in a if k.startswith("elements_") and k.endswith("_ids")}
+    famc = {k[len("elements_"):-len("_conn")] for k in a if k.startswith("elements_") and k.endswith("_conn")}
+    if fams != famc:                                                         # review C F8: paired connectivity members
+        P.append(problem("SCHEMA", src, f"unpaired element members {sorted(fams ^ famc)}"))
+    if P:
+        return P
+    n, m = len(a["point_id"]), len(a["mode_id"])
+    shp = {"xyz": (n, 3), "translation": (n, 3, m), "freq_hz": (m,), "mode_id": (m,), "point_id": (n,),
+           "generalized_mass_kg": (m,), "rotation": (n, 3, m), "constrained": (n,), "generalized_stiffness_N_m": (m,),
+           "modal_damping": (m,)}
+    P += [problem("SHAPE", src, f"{k} has shape {a[k].shape}, expected {s}") for k, s in shp.items()
+          if k in a and a[k].shape != s]
+    if P:
+        return P
+    if len(np.unique(a["point_id"])) != n:
+        P.append(problem("DUPLICATE_POINT_ID", src, "duplicate point ids"))
+    if len(np.unique(a["mode_id"])) != m:
+        P.append(problem("DUPLICATE_MODE", src, "duplicate mode ids"))
+    for k in ("xyz", "translation", "generalized_mass_kg", "generalized_stiffness_N_m"):
+        if k in a and not np.all(np.isfinite(a[k].astype(float))):
+            P.append(problem("NONFINITE", src, f"non-finite values in {k}"))
+    if "rotation" in a and np.any(np.isinf(a["rotation"].astype(float))):
+        P.append(problem("NONFINITE", src, "infinite values in rotation"))
+    if not np.all(np.isfinite(a["freq_hz"].astype(float)) & (a["freq_hz"].astype(float) > 0)):
+        P.append(problem("NONPHYSICAL_FREQUENCY", src, "non-positive or non-finite frequencies"))
+    if np.any(a["generalized_mass_kg"].astype(float) <= 0):
+        P.append(problem("NONPHYSICAL_MASS", src, "non-positive generalised masses"))
+    if "constrained" in a and a["constrained"].dtype.kind != "b":
+        P.append(problem("SHAPE", src, f"constrained must be boolean, not {a['constrained'].dtype}"))
+    return P
+
+
 def load_dataset(path) -> ModalDataset:
     with np.load(path, allow_pickle=False) as d:
         a = {k: d[k] for k in d.files}
     meta = meta_from_npz(a, path)
-    if meta.get("schema") != SCHEMA:
-        raise ModalImportError([problem("SCHEMA", str(path), f"not an {SCHEMA} file ({meta.get('schema')!r})")])
+    if meta.get("schema") not in (SCHEMA, SCHEMA_11):
+        raise ModalImportError([problem("SCHEMA", str(path), f"not an {SCHEMA} or {SCHEMA_11} file ({meta.get('schema')!r})")])
+    P = canonical_problems(a, str(path))
+    if P:
+        raise ModalImportError(P)
+    has_arr, has_meta = "modal_damping" in a, "damping" in meta
+    if has_arr != has_meta or has_arr != (meta["schema"] == SCHEMA_11):
+        raise ModalImportError([problem("DAMPING_INVALID", str(path), "modal_damping array and meta 'damping' must both be "
+                                        f"present (schema {SCHEMA_11}) or both absent (schema {SCHEMA})")])
+    if (meta.get("availability") or {}).get("modal_damping", False) is not has_arr:     # literal booleans only
+        raise ModalImportError([problem("DAMPING_INVALID", str(path), "availability.modal_damping disagrees with the file")])
+    if has_arr:
+        P = damping_record_problems(meta["damping"], a["modal_damping"], a["mode_id"], str(path))
+        if P:
+            raise ModalImportError(P)
     els = {}
     for k in list(a):
         if k.startswith("elements_") and k.endswith("_ids"):
@@ -454,7 +738,7 @@ def load_dataset(path) -> ModalDataset:
     return ModalDataset(point_id=a["point_id"], xyz=a["xyz"], translation=a["translation"], rotation=a.get("rotation"),
                         freq_hz=a["freq_hz"], mode_id=a["mode_id"], generalized_mass_kg=a["generalized_mass_kg"],
                         constrained=a.get("constrained"), meta=meta, generalized_stiffness_N_m=a.get("generalized_stiffness_N_m"),
-                        elements=els)
+                        elements=els, modal_damping=a.get("modal_damping"))
 
 
 def mac(A, B) -> np.ndarray:
@@ -464,5 +748,6 @@ def mac(A, B) -> np.ndarray:
     return num / np.outer(np.einsum("ij,ij->j", A, A), np.einsum("ij,ij->j", B, B))
 
 
-__all__ = ["ModalDataset", "ModalImportError", "build", "normalize", "readiness", "dataset_bytes", "load_dataset", "mac",
+__all__ = ["ModalDataset", "ModalImportError", "build", "normalize", "readiness", "with_damping", "hysteretic_g",
+           "damping_problems", "prerequisites", "common_provenance", "SCHEMA_11", "dataset_bytes", "load_dataset", "mac",
            "deterministic_signs", "proper_rotation", "frame_from_spec", "sha256_file", "check_raw", "problem"]

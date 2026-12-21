@@ -664,6 +664,10 @@
   {
    "test": "tests/unit/test_stability.py::test_time_domain_confirms_divergence_and_oscillatory_artefact",
    "reason": "internal file data/raw/rational_theodorsen_approximations.csv (not exported)"
+  },
+  {
+   "test": "tests/unit/test_m18_1_modal_interface.py::test_pre_m18_1_dataset_bytes_are_reproduced",
+   "reason": "internal evidence verification_logs/M18_1_evidence/baselines_pre.json (pre-change byte baselines, not exported)"
   }
  ]
 }

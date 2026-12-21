@@ -48,6 +48,7 @@ class InterfaceField:
     freq_hz: np.ndarray
     mode_id: np.ndarray
     meta: dict = field(default_factory=dict)
+    modal_damping: np.ndarray | None = None   # M18.1: per mode, convention in meta["damping"]; optional, additive
 
     @property
     def w(self):
@@ -206,9 +207,12 @@ def extract(ds: ModalDataset, selection: dict, target_frame=None, slopes=None, t
                              "rule": "p_t = R^T (p_c - o); v_t = R^T v_c (canonical structural -> target)"},
             "selection": rec, "slopes": srec,
             "units": {"xyz": "m", "translation": "m per m of modal coordinate", "slopes": "1/m", "freq_hz": "Hz"}}
+    if ds.modal_damping is not None:          # M18.1: carried by mode id, applied only if a run selects it explicitly
+        meta["damping"] = dict(ds.meta["damping"])
     return InterfaceField(point_id=np.asarray(ids, int), source_point_id=ds.point_id[k], xyz=X_all[k], translation=T_all[k],
                           slopes=S, constrained=None if ds.constrained is None else ds.constrained[k], freq_hz=ds.freq_hz.copy(),
-                          mode_id=ds.mode_id.copy(), meta=meta)
+                          mode_id=ds.mode_id.copy(), meta=meta,
+                          modal_damping=None if ds.modal_damping is None else np.asarray(ds.modal_damping, float).copy())
 
 
 def field_bytes(f: InterfaceField) -> bytes:
@@ -218,6 +222,8 @@ def field_bytes(f: InterfaceField) -> bytes:
         a["slopes"] = f.slopes
     if f.constrained is not None:
         a["constrained"] = f.constrained
+    if f.modal_damping is not None:
+        a["modal_damping"] = f.modal_damping
     a["meta_json"] = np.array(json.dumps(f.meta, sort_keys=True, separators=(",", ":"), allow_nan=False))
     return _npz_bytes(a)
 
@@ -228,6 +234,22 @@ def load_field(path) -> InterfaceField:
     meta = meta_from_npz(a, path)
     if meta.get("schema") != SCHEMA:
         raise ModalImportError([problem("SCHEMA", str(path), f"not an {SCHEMA} file")])
+    if ("modal_damping" in a) != ("damping" in meta):
+        raise ModalImportError([problem("DAMPING_INVALID", str(path), "modal_damping array and meta 'damping' must both be "
+                                        "present or both absent")])
+    from .modaldata import _integer_id_problems
+    P = _integer_id_problems(a["mode_id"], "mode_id", str(path))           # review C F1: before any int cast
+    if not P and len(np.unique(a["mode_id"])) != len(a["mode_id"]):
+        P.append(problem("DUPLICATE_MODE", str(path), "duplicate mode ids"))
+    if P:
+        raise ModalImportError(P)
+    if "modal_damping" in a:
+        from .modaldata import damping_record_problems
+        if a["modal_damping"].shape != a["mode_id"].shape:
+            raise ModalImportError([problem("DAMPING_INVALID", str(path), "one damping value per mode is required")])
+        dp = damping_record_problems(meta["damping"], a["modal_damping"], a["mode_id"], str(path))
+        if dp:
+            raise ModalImportError(dp)
     return InterfaceField(point_id=a["point_id"], source_point_id=a["source_point_id"], xyz=a["xyz"],
                           translation=a["translation"], slopes=a.get("slopes"), constrained=a.get("constrained"),
-                          freq_hz=a["freq_hz"], mode_id=a["mode_id"], meta=meta)
+                          freq_hz=a["freq_hz"], mode_id=a["mode_id"], meta=meta, modal_damping=a.get("modal_damping"))
