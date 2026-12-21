@@ -1,0 +1,33 @@
+{
+ "schema": "aerocase-coupling-spec/1",
+ "id": "synthetic_plate_segmented_ips",
+ "description": "synthetic swept plate (M9.2 S8 deck, 77 interface nodes) on the M9.3 FEM-guided segmented mesh; plain IPS",
+ "interface_field": "../synthetic_plate/plate_interface.npz",
+ "aero_mesh": "../../data/processed/aero_mesh/synthetic_plate_segmented.aeromesh.npz",
+ "transform": {
+  "rotation": [
+   [
+    1.0,
+    0.0,
+    0.0
+   ],
+   [
+    0.0,
+    1.0,
+    0.0
+   ],
+   [
+    0.0,
+    0.0,
+    1.0
+   ]
+  ],
+  "translation_m": [
+   0.0,
+   0.0,
+   0.0
+  ]
+ },
+ "method": "ips",
+ "load_model": "quarter_chord_point"
+}

@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+message: "If you use Quiver in academic work, please cite it as below."
+title: "Quiver: an open-source, solver-agnostic aeroelastic analysis platform"
+type: software
+authors:
+  - family-names: "Betliński"
+    given-names: "Szymon"
+version: "0.18.0.dev0"
+license: Apache-2.0
+repository-code: "https://github.com/Simon-BLD/quiver"
+keywords:
+  - aeroelasticity
+  - flutter
+  - doublet-lattice method
+  - p-k method
+  - verification
+abstract: >-
+  Quiver is research and development software for linear, frequency-domain
+  aeroelastic stability analysis: modal structural input, vortex-lattice and
+  doublet-lattice unsteady aerodynamics, spline coupling and p-k / k-method
+  flutter solution with an explicit, conclusive-or-not outcome of every sweep.

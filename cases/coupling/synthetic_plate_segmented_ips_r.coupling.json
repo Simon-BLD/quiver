@@ -1,0 +1,46 @@
+{
+ "schema": "aerocase-coupling-spec/1",
+ "id": "synthetic_plate_segmented_ips_r",
+ "description": "synthetic swept plate, generic IPS-R with explicit augmentation (offsets 0.025 local chord / span; root clamped nodes not augmented)",
+ "interface_field": "../synthetic_plate/plate_interface.npz",
+ "aero_mesh": "../../data/processed/aero_mesh/synthetic_plate_segmented.aeromesh.npz",
+ "transform": {
+  "rotation": [
+   [
+    1.0,
+    0.0,
+    0.0
+   ],
+   [
+    0.0,
+    1.0,
+    0.0
+   ],
+   [
+    0.0,
+    0.0,
+    1.0
+   ]
+  ],
+  "translation_m": [
+   0.0,
+   0.0,
+   0.0
+  ]
+ },
+ "method": "ips_r",
+ "load_model": "quarter_chord_point",
+ "augmentation": {
+  "edges": {
+   "leading_edge": true,
+   "trailing_edge": true,
+   "tip": true,
+   "root": false
+  },
+  "offset_chord_frac": 0.025,
+  "offset_span_frac": 0.025,
+  "augment_constrained": false,
+  "tol_chord_frac": 0.0001,
+  "tol_span_frac": 1e-09
+ }
+}

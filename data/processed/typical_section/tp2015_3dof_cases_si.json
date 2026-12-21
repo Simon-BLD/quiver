@@ -1,0 +1,114 @@
+{
+  "source": "NASA TP-2015-218765 App. D (Tables DI-DIII); shared parameters TS01-TS09",
+  "cases": {
+    "standard_3dof": {
+      "b_m": 0.3048,
+      "a": -0.4,
+      "c": 0.5,
+      "x_alpha": 0.2,
+      "r_alpha_sq": 0.25,
+      "x_beta": 0.0125,
+      "r_beta_sq": 0.00625,
+      "kappa": 0.1,
+      "rho_kg_m3": 1.225,
+      "rho_class": "ASM",
+      "dofs": [
+        "h",
+        "alpha",
+        "beta"
+      ],
+      "omega_h": 50.0,
+      "omega_alpha": 100.0,
+      "omega_beta": 125.0,
+      "reference": [
+        {
+          "V_m_s": 54.708552000000005,
+          "V_ft_s": 179.49,
+          "k": 0.4476,
+          "ids": [
+            "TD04",
+            "TD05"
+          ]
+        }
+      ]
+    },
+    "subcase2_aileron_flexure": {
+      "b_m": 0.3048,
+      "a": -0.4,
+      "c": 0.5,
+      "x_alpha": 0.2,
+      "r_alpha_sq": 0.25,
+      "x_beta": 0.0125,
+      "r_beta_sq": 0.00625,
+      "kappa": 0.1,
+      "rho_kg_m3": 1.225,
+      "rho_class": "ASM",
+      "dofs": [
+        "h",
+        "beta"
+      ],
+      "omega_h": 50.0,
+      "omega_alpha": 100.0,
+      "omega_beta": 44.721,
+      "reference": [
+        {
+          "V_m_s": 5.950000800000001,
+          "V_ft_s": 19.521,
+          "k": 2.587,
+          "ids": [
+            "TD10",
+            "TD11"
+          ]
+        },
+        {
+          "V_m_s": 36.77412,
+          "V_ft_s": 120.65,
+          "k": 0.4727,
+          "ids": [
+            "TD12",
+            "TD13"
+          ]
+        }
+      ]
+    },
+    "subcase3_torsion_aileron": {
+      "b_m": 0.3048,
+      "a": -0.4,
+      "c": 0.5,
+      "x_alpha": 0.2,
+      "r_alpha_sq": 0.25,
+      "x_beta": 0.0125,
+      "r_beta_sq": 0.00625,
+      "kappa": 0.1,
+      "rho_kg_m3": 1.225,
+      "rho_class": "ASM",
+      "dofs": [
+        "alpha",
+        "beta"
+      ],
+      "omega_h": 50.0,
+      "omega_alpha": 100.0,
+      "omega_beta": 75.0,
+      "reference": [
+        {
+          "V_m_s": 4.4708064,
+          "V_ft_s": 14.668,
+          "k": 8.045,
+          "ids": [
+            "TD14",
+            "TD15"
+          ]
+        },
+        {
+          "V_m_s": 71.33844,
+          "V_ft_s": 234.05,
+          "k": 0.4458,
+          "ids": [
+            "TD16",
+            "TD17"
+          ]
+        }
+      ]
+    }
+  }
+}

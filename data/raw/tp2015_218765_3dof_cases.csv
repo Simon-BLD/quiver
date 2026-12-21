@@ -1,0 +1,18 @@
+id,parameter,symbol,value,unit,source,printed_page,pdf_page,location,classification,notes
+TD01,Aileron c.g. aft of hinge (reduced by total wing mass),x_beta,0.0125,-,NASA TP-2015-218765 (Perry 2015),71,75,"App. D text, standard case: x_beta = 1/80",REF,printed as fraction 1/80
+TD02,Aileron radius of gyration squared about hinge (reduced),r_beta^2,0.00625,-,NASA TP-2015-218765 (Perry 2015),71,75,"App. D text, standard case: r_beta^2 = 1/160",REF,printed as fraction 1/160
+TD03,Uncoupled aileron frequency about hinge (3-DOF example),omega_beta,125,rad/s,NASA TP-2015-218765 (Perry 2015),71,75,App. D text,REF,"other parameters as TS01-TS09 (kappa 0.1, c 0.5, a -0.4, x_alpha 0.2, r_alpha^2 0.25, w_alpha 100, w_h 50, b 1 ft)"
+TD04,"3-DOF flutter velocity, standard case",V_f,179.49,ft/s,NASA TP-2015-218765 (Perry 2015),72,76,Table DI,CAL,"D6/D7 root loci, 1/k = 0.0005...5 step 0.0005, interpolated intersection"
+TD05,"3-DOF flutter reduced frequency, standard case",k_f,0.4476,-,NASA TP-2015-218765 (Perry 2015),72,76,Table DI,CAL,
+TD06,"Subcase 2 (aileron-flexure) aileron frequency",omega_beta,44.721,rad/s,NASA TP-2015-218765 (Perry 2015),73,77,Table DII,REF,Omega_beta = 0.005 with reference w_h; alpha locked
+TD07,"Subcase 2 (aileron-flexure) bending frequency",omega_h,50,rad/s,NASA TP-2015-218765 (Perry 2015),73,77,Table DII,REF,
+TD08,"Subcase 3 (torsion-aileron) torsion frequency",omega_alpha,100,rad/s,NASA TP-2015-218765 (Perry 2015),73,77,Table DII,REF,h locked
+TD09,"Subcase 3 (torsion-aileron) aileron frequency",omega_beta,75,rad/s,NASA TP-2015-218765 (Perry 2015),73,77,Table DII,REF,Omega_alpha = 71.111 with reference w_beta r_beta
+TD10,"Subcase 2 flutter velocity, mode 1",V_f,19.521,ft/s,NASA TP-2015-218765 (Perry 2015),74,78,Table DIII,CAL,from figs. 7-8 (NACA 496 method)
+TD11,"Subcase 2 flutter reduced frequency, mode 1",k_f,2.587,-,NASA TP-2015-218765 (Perry 2015),74,78,Table DIII,CAL,
+TD12,"Subcase 2 flutter velocity, mode 2",V_f,120.65,ft/s,NASA TP-2015-218765 (Perry 2015),74,78,Table DIII,CAL,
+TD13,"Subcase 2 flutter reduced frequency, mode 2",k_f,0.4727,-,NASA TP-2015-218765 (Perry 2015),74,78,Table DIII,CAL,
+TD14,"Subcase 3 flutter velocity, mode 1",V_f,14.668,ft/s,NASA TP-2015-218765 (Perry 2015),74,78,Table DIII,CAL,from figs. 5-6 (NACA 496 method)
+TD15,"Subcase 3 flutter reduced frequency, mode 1",k_f,8.045,-,NASA TP-2015-218765 (Perry 2015),74,78,Table DIII,CAL,
+TD16,"Subcase 3 flutter velocity, mode 2",V_f,234.05,ft/s,NASA TP-2015-218765 (Perry 2015),74,78,Table DIII,CAL,
+TD17,"Subcase 3 flutter reduced frequency, mode 2",k_f,0.4458,-,NASA TP-2015-218765 (Perry 2015),74,78,Table DIII,CAL,

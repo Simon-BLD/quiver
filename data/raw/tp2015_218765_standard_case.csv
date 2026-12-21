@@ -1,0 +1,21 @@
+id,parameter,symbol,value,unit,source,printed_page,pdf_page,location,classification,notes
+TS01,Mass ratio (air cylinder / wing mass per unit span),kappa,0.1,-,NASA TP-2015-218765 (Perry 2015),65,69,"App. C text, standard case; definition NACA 496 p.9 (TP PDF p.40): kappa = pi rho b^2 / M",REF,mu = 1/kappa = 10
+TS02,Aileron hinge location (semichords aft of midchord),c,0.5,-,NASA TP-2015-218765 (Perry 2015),65,69,"App. C text, standard case",REF,Listed for completeness; not used in subcase 1 (flexure-torsion)
+TS03,Elastic-axis location (semichords aft of midchord),a,-0.4,-,NASA TP-2015-218765 (Perry 2015),65,69,"App. C text, standard case",REF,EA at 30% chord
+TS04,C.g. distance aft of elastic axis (semichords),x_alpha,0.2,-,NASA TP-2015-218765 (Perry 2015),65,69,"App. C text, standard case; definition NACA 496 p.10: x_alpha = S_alpha/(M b)",REF,
+TS05,Squared radius of gyration about EA (semichords^2),r_alpha^2,0.25,-,NASA TP-2015-218765 (Perry 2015),65,69,"App. C text, standard case; definition NACA 496 p.10: r_alpha^2 = I_alpha/(M b^2)",REF,
+TS06,Uncoupled torsion frequency about EA,omega_alpha,100,rad/s,NASA TP-2015-218765 (Perry 2015),65,69,"App. C text; Table DII (p.73, PDF 77) unit 'rps'",REF,"'rps' read as rad/s: NACA 496 p.10 defines omega_alpha = sqrt(C_alpha/I_alpha); Matlab App. B converts Hz with 2*pi (PDF p.58)"
+TS07,Uncoupled bending (deflection) frequency,omega_h,50,rad/s,NASA TP-2015-218765 (Perry 2015),65,69,"App. C text; Table DII",REF,omega_h = sqrt(C_h/M) (NACA 496 p.10)
+TS08,Semichord,b,1,ft,NASA TP-2015-218765 (Perry 2015),65,69,"App. C text, standard case",REF,
+TS09,Structural damping,g,0,-,NASA TP-2015-218765 (Perry 2015),1,5,"Sect. III, assumption (4): no internal or solid friction",REF,Undamped structure in all NACA 496 examples
+TS10,"Flutter velocity, NACA 496 2-DOF method (recomputed)",V_f,173.26,ft/s,NASA TP-2015-218765 (Perry 2015),69,73,Table CI row 1,CAL,Also Table DIII subcase 1 (p.74/PDF 78)
+TS11,"Flutter reduced frequency, NACA 496 2-DOF method (recomputed)",k_f,0.4355,-,NASA TP-2015-218765 (Perry 2015),69,73,Table CI row 1,CAL,k = omega b / v
+TS12,"Flutter velocity, alternate solution method 1",V_f,173.22,ft/s,NASA TP-2015-218765 (Perry 2015),69,73,Table CI row 2,CAL,"Real/imag split, 1/k = 0.001..10 step 0.001, interpolated intersection"
+TS13,"Flutter reduced frequency, alternate solution method 1",k_f,0.4356,-,NASA TP-2015-218765 (Perry 2015),69,73,Table CI row 2,CAL,
+TS14,"Flutter velocity, alternate solution method 2",V_f,173.21,ft/s,NASA TP-2015-218765 (Perry 2015),69,73,Table CI row 3,CAL,"Z1/Z2 zero crossings, k = 0.01..2 step 0.01, V = 160..185 step 0.5 ft/s"
+TS15,"Flutter reduced frequency, alternate solution method 2",k_f,0.4358,-,NASA TP-2015-218765 (Perry 2015),69,73,Table CI row 3,CAL,
+TS16,"Flutter velocity, alternate solution method 3",V_f,173.26,ft/s,NASA TP-2015-218765 (Perry 2015),69,73,Table CI row 4,CAL,"Complex X roots, k = 0.005..50 step 0.005, interpolated real-axis crossing"
+TS17,"Flutter reduced frequency, alternate solution method 3",k_f,0.4355,-,NASA TP-2015-218765 (Perry 2015),69,73,Table CI row 4,CAL,
+TS18,"Zero of Re(flutter determinant) at v = 160 ft/s, root 1",k_z11,0.3706,-,NASA TP-2015-218765 (Perry 2015),68,72,"App. C text, Fig. C2 description",CAL,Linear interpolation on k grid step 0.01
+TS19,"Zero of Re(flutter determinant) at v = 160 ft/s, root 2",k_z12,0.5317,-,NASA TP-2015-218765 (Perry 2015),68,72,"App. C text, Fig. C2 description",CAL,Linear interpolation on k grid step 0.01
+TS20,Zero of Im(flutter determinant) at v = 160 ft/s,k_z2,0.4740,-,NASA TP-2015-218765 (Perry 2015),68,72,"App. C text, Fig. C2 description",CAL,Linear interpolation on k grid step 0.01

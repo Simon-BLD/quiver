@@ -1,0 +1,68 @@
+{
+ "schema": "aerocase-csv-mapping/1",
+ "dataset": {
+  "id": "light_aircraft_wing_beam_n40",
+  "structural_model_id": "light_aircraft_wing beam FE (generate.py), 40 elements",
+  "description": "Generic light-aircraft cantilever wing (synthetic, Quiver example): beam FE modes, unit modal mass"
+ },
+ "source": {
+  "path": "lawing_modes.csv",
+  "sha256": "b687260e316fdf8753ffc96eb92821ea0dc3d9276543b9ae169bfe47735e8cd4"
+ },
+ "units": {
+  "length": "m"
+ },
+ "columns": {
+  "point_id": "point_id",
+  "x": "x_m",
+  "y": "y_m",
+  "z": "z_m",
+  "constrained": "constrained"
+ },
+ "modes": {
+  "ids": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8
+  ],
+  "translation": {
+   "x": "m{mode}_ux",
+   "y": "m{mode}_uy",
+   "z": "m{mode}_uz"
+  }
+ },
+ "frequencies": {
+  "unit": "Hz",
+  "values": [
+   5.6438838720938245,
+   26.357233683479382,
+   29.022706912215487,
+   63.11259656860184,
+   70.36951624037926,
+   103.32875234367705,
+   129.43048958315546,
+   146.89341812093386
+  ]
+ },
+ "normalization": {
+  "kind": "generalized_mass",
+  "values": [
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "unit": "kg",
+  "label": "unit modal mass by construction (scipy.linalg.eigh: Phi^T M Phi = I; check S3)"
+ },
+ "sign_convention": "as_provided"
+}

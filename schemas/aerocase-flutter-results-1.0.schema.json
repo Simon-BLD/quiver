@@ -1,0 +1,176 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "aerocase-flutter-results-1.0",
+ "title": "Metadata of an aerocase-flutter-results/1 file (M9.5)",
+ "description": "tools/aerocase/flutterio.py; arrays are described in the module docstring and docs/flutter_execution.md.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "schema",
+  "generator",
+  "run",
+  "case",
+  "flight_condition",
+  "structure",
+  "aerodynamics",
+  "coupling",
+  "solver",
+  "flutter",
+  "convergence",
+  "eigensolutions",
+  "warnings",
+  "capability",
+  "unsupported_not_modelled",
+  "scope",
+  "provenance",
+  "array_sha256"
+ ],
+ "properties": {
+  "schema": {
+   "const": "aerocase-flutter-results/1"
+  },
+  "generator": {
+   "type": "string",
+   "minLength": 1
+  },
+  "run": {
+   "type": "object",
+   "required": [
+    "id",
+    "path",
+    "sha256"
+   ]
+  },
+  "case": {
+   "type": "object",
+   "required": [
+    "id",
+    "path",
+    "schema_version",
+    "canonical_sha256"
+   ]
+  },
+  "flight_condition": {
+   "type": "object",
+   "required": [
+    "sweep_id",
+    "convention",
+    "label",
+    "mach",
+    "rho_kg_m3",
+    "V_grid_m_s",
+    "dV_m_s",
+    "matched_point_V_m_s",
+    "units"
+   ]
+  },
+  "structure": {
+   "type": "object",
+   "required": [
+    "mode_id",
+    "freq_hz",
+    "modal_mass_kg",
+    "normalisation",
+    "g_struct",
+    "in_plane_modes"
+   ]
+  },
+  "aerodynamics": {
+   "type": "object",
+   "required": [
+    "kernel",
+    "symmetry",
+    "b_ref_m",
+    "k_nodes",
+    "k_max",
+    "interpolation",
+    "mach",
+    "aero_matrix",
+    "gaf_mode_norms"
+   ]
+  },
+  "coupling": {
+   "type": "object",
+   "required": [
+    "id",
+    "method",
+    "operator_sha256"
+   ]
+  },
+  "solver": {
+   "type": "object"
+  },
+  "flutter": {
+   "type": "object",
+   "required": [
+    "status",
+    "critical",
+    "candidates",
+    "divergence_V",
+    "stability_inconsistent_V"
+   ],
+   "properties": {
+    "status": {
+     "enum": [
+      "flutter_onset_found",
+      "no_onset_in_sweep",
+      "aborted_k_range",
+      "aborted_error",
+      "rejected_k_range"
+     ]
+    }
+   }
+  },
+  "convergence": {
+   "type": "object",
+   "required": [
+    "pk_all_converged",
+    "continuation",
+    "non_oscillatory",
+    "non_converged_points"
+   ]
+  },
+  "eigensolutions": {
+   "type": "object"
+  },
+  "warnings": {
+   "type": "array"
+  },
+  "capability": {
+   "type": "array",
+   "minItems": 8,
+   "items": {
+    "type": "object",
+    "required": [
+     "level",
+     "name",
+     "status"
+    ]
+   }
+  },
+  "unsupported_not_modelled": {
+   "type": "array"
+  },
+  "scope": {
+   "type": "object",
+   "required": [
+    "statement",
+    "disclaimer",
+    "state_scope"
+   ]
+  },
+  "provenance": {
+   "type": "object",
+   "required": [
+    "src_tree_sha256",
+    "tools_aerocase_sha256",
+    "case_sha256",
+    "inputs",
+    "run_environment"
+   ]
+  },
+  "array_sha256": {
+   "type": "object"
+  }
+ }
+}

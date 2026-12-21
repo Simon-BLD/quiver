@@ -1,0 +1,154 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "aerocase-coupling-spec-1.0",
+ "title": "Generic structural-aerodynamic coupling specification (M9.4)",
+ "description": "docs/coupling_generic.md. Paths relative to the specification file.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "schema",
+  "id",
+  "interface_field",
+  "aero_mesh",
+  "transform",
+  "method",
+  "load_model"
+ ],
+ "properties": {
+  "schema": {
+   "const": "aerocase-coupling-spec/1"
+  },
+  "id": {
+   "type": "string",
+   "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$"
+  },
+  "description": {
+   "type": "string"
+  },
+  "interface_field": {
+   "type": "string",
+   "minLength": 1,
+   "description": "M9.2 aerocase-interface-field/1 file"
+  },
+  "aero_mesh": {
+   "type": "string",
+   "minLength": 1,
+   "description": "M9.3 aerocase-aero-mesh/1 file"
+  },
+  "transform": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "rotation",
+    "translation_m"
+   ],
+   "description": "p_aero = R p_interface + t; proper rotation with R e_z = +-e_z (explicit, identity included)",
+   "properties": {
+    "rotation": {
+     "type": "array",
+     "items": {
+      "type": "array",
+      "items": {
+       "type": "number"
+      },
+      "minItems": 3,
+      "maxItems": 3
+     },
+     "minItems": 3,
+     "maxItems": 3
+    },
+    "translation_m": {
+     "type": "array",
+     "items": {
+      "type": "number"
+     },
+     "minItems": 3,
+     "maxItems": 3
+    }
+   }
+  },
+  "method": {
+   "enum": [
+    "ips",
+    "ips_r"
+   ]
+  },
+  "augmentation": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "edges",
+    "offset_chord_frac",
+    "offset_span_frac",
+    "augment_constrained",
+    "tol_chord_frac",
+    "tol_span_frac"
+   ],
+   "description": "IPS-R edge augmentation; every key is required (no defaults). Offsets: LE/TE streamwise (x local chord), tip/root spanwise (x surface span). M5-equivalent (AGARD): le, te, tip on, root off, 0.025 / 0.025, constrained points not augmented, tolerances 1e-4 / 1e-9.",
+   "properties": {
+    "edges": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "leading_edge",
+      "trailing_edge",
+      "tip",
+      "root"
+     ],
+     "properties": {
+      "leading_edge": {
+       "type": "boolean"
+      },
+      "trailing_edge": {
+       "type": "boolean"
+      },
+      "tip": {
+       "type": "boolean"
+      },
+      "root": {
+       "type": "boolean"
+      }
+     }
+    },
+    "offset_chord_frac": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    },
+    "offset_span_frac": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    },
+    "augment_constrained": {
+     "type": "boolean"
+    },
+    "tol_chord_frac": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    },
+    "tol_span_frac": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    }
+   }
+  },
+  "load_model": {
+   "enum": [
+    "quarter_chord_point",
+    "quarter_chord_line",
+    "panel_area"
+   ]
+  },
+  "normal_offset_m": {
+   "type": "number",
+   "minimum": 0,
+   "description": "declared tolerance for interface points off the aerodynamic plane (recorded projection)"
+  },
+  "modes": {
+   "type": "array",
+   "items": {
+    "type": "integer"
+   },
+   "minItems": 1
+  }
+ }
+}

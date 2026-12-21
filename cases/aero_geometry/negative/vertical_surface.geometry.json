@@ -1,0 +1,112 @@
+{
+ "aerodynamics": {
+  "frame": "wing",
+  "surfaces": [
+   {
+    "chordwise": {
+     "bands": [
+      {
+       "n": 4,
+       "spacing": "uniform"
+      }
+     ]
+    },
+    "id": "wing",
+    "kind": "segmented",
+    "segments": [
+     {
+      "id": "s1",
+      "n_span": 4,
+      "span_spacing": "uniform",
+      "stations": [
+       "root",
+       "tip"
+      ]
+     }
+    ],
+    "stations": [
+     {
+      "chord": {
+       "unit": "m",
+       "value": 1.0
+      },
+      "id": "root",
+      "le": {
+       "coordinates": {
+        "unit": "m",
+        "value": [
+         0.0,
+         0.0,
+         0.0
+        ]
+       }
+      }
+     },
+     {
+      "chord": {
+       "unit": "m",
+       "value": 0.5
+      },
+      "id": "tip",
+      "le": {
+       "coordinates": {
+        "unit": "m",
+        "value": [
+         0.5,
+         0.0,
+         2.0
+        ]
+       }
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "description": "fin-like surface without spanwise y extent",
+ "expected": {
+  "codes": [
+   "UNSUPPORTED_ORIENTATION"
+  ]
+ },
+ "frames": [
+  {
+   "description": "project frame: x aft, y outboard, z up, origin root leading edge (CLAUDE.md §3)",
+   "id": "wing",
+   "origin": {
+    "unit": "m",
+    "value": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "x_axis": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "y_axis": [
+    0.0,
+    1.0,
+    0.0
+   ]
+  }
+ ],
+ "id": "vertical_surface",
+ "kind": "negative_example",
+ "provenance": {
+  "notes": [
+   "must be rejected or flagged with the expected codes"
+  ],
+  "references": [
+   {
+    "citation": "M9.3 negative example",
+    "id": "M9_3",
+    "locator": "tools/m9_3/build_aero_meshes.py"
+   }
+  ]
+ },
+ "schema_version": "aerocase-aero-geometry/1.0",
+ "title": "Negative example: vertical_surface"
+}

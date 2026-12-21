@@ -1,0 +1,30 @@
+{
+ "schema": "aerocase-flutter-run/1",
+ "id": "synthetic_plate",
+ "description": "Non-AGARD integration demonstration: synthetic swept cantilever plate (M9.2 S8 deck modes), M9.3 FEM-guided segmented mesh 8 x 16, M9.4 plain-IPS coupling, parabolic DLM computed within budget. NOT VALIDATED; no reference flutter speed exists.",
+ "case": "../synthetic_plate/synthetic_plate_segmented_m9_5.case.json",
+ "coupling": "../coupling/synthetic_plate_segmented_ips.coupling.json",
+ "sweeps": [
+  "vg_M0p5"
+ ],
+ "aero_matrices": {
+  "sources": [
+   {
+    "kind": "store",
+    "path": "../../work/m9_5/aero_matrices"
+   }
+  ],
+  "compute": {
+   "allowed": true,
+   "max_estimated_wall_s": 600
+  }
+ },
+ "acknowledgements": {
+  "unverified_dlm_geometry": true,
+  "structural_damping": true,
+  "reason": "software integration demonstration on synthetic data (M9.5 Task 8); results are labelled not validated"
+ },
+ "output": {
+  "dir": "../../results/m9_5/synthetic_plate"
+ }
+}

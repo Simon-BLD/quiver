@@ -1,0 +1,207 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "aerocase-interface-field/1",
+ "title": "Structural interface field for the aerodynamic coupling, metadata (meta_json) of format aerocase-interface-field/1 (M9.2)",
+ "description": "Arrays (NPZ): point_id (n,), source_point_id (n,), xyz (n,3) [m, target frame], translation (n,3,m) [m per m of modal coordinate, unit modal mass], optional slopes (n,2,m) [dw/dx, dw/dy in 1/m], optional constrained (n,), freq_hz (m,), mode_id (m,). w = translation[:, 2, :]. See docs/modal_import.md \u00a76.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "schema",
+  "dataset_id",
+  "structural_model_id",
+  "provenance",
+  "normalization_status",
+  "normalization_production_eligible",
+  "dataset_normalization",
+  "frequency_record",
+  "sign_convention",
+  "target_frame",
+  "selection",
+  "slopes",
+  "units"
+ ],
+ "properties": {
+  "schema": {
+   "const": "aerocase-interface-field/1"
+  },
+  "dataset_id": {
+   "type": "string"
+  },
+  "structural_model_id": {
+   "type": "string"
+  },
+  "provenance": {
+   "type": "object"
+  },
+  "normalization_status": {
+   "enum": [
+    "mass_matrix",
+    "solver_generalized_mass",
+    "declared",
+    "unestablished"
+   ]
+  },
+  "normalization_production_eligible": {
+   "type": "boolean"
+  },
+  "dataset_normalization": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "status",
+    "source",
+    "source_kind",
+    "target",
+    "native_modal_mass_kg",
+    "scale_translation",
+    "scale_rotation",
+    "checks",
+    "not_checkable",
+    "production_eligible"
+   ],
+   "properties": {
+    "status": {
+     "enum": [
+      "mass_matrix",
+      "solver_generalized_mass",
+      "declared",
+      "unestablished"
+     ]
+    },
+    "source": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "source_kind": {
+     "enum": [
+      "mass_matrix",
+      "generalized_mass",
+      "declared",
+      null
+     ]
+    },
+    "target": {
+     "type": "string"
+    },
+    "native_modal_mass_kg": {
+     "type": [
+      "array",
+      "null"
+     ],
+     "items": {
+      "type": "number"
+     }
+    },
+    "scale_translation": {
+     "type": "array",
+     "items": {
+      "type": "number"
+     },
+     "minItems": 1
+    },
+    "scale_rotation": {
+     "type": "array",
+     "items": {
+      "type": "number"
+     },
+     "minItems": 1
+    },
+    "checks": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "required": [
+       "name",
+       "pass"
+      ],
+      "properties": {
+       "name": {
+        "type": "string"
+       },
+       "pass": {
+        "type": "boolean"
+       }
+      }
+     }
+    },
+    "not_checkable": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "production_eligible": {
+     "type": "boolean"
+    }
+   }
+  },
+  "frequency_record": {
+   "type": "object"
+  },
+  "sign_convention": {
+   "type": "object"
+  },
+  "target_frame": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "rotation",
+    "origin_m",
+    "rule"
+   ],
+   "properties": {
+    "rotation": {
+     "type": "array",
+     "items": {
+      "type": "array",
+      "items": {
+       "type": "number"
+      },
+      "minItems": 3,
+      "maxItems": 3
+     },
+     "minItems": 3,
+     "maxItems": 3
+    },
+    "origin_m": {
+     "type": "array",
+     "items": {
+      "type": "number"
+     },
+     "minItems": 3,
+     "maxItems": 3
+    },
+    "rule": {
+     "type": "string"
+    }
+   }
+  },
+  "selection": {
+   "type": "object",
+   "required": [
+    "rule",
+    "model_size_m"
+   ]
+  },
+  "slopes": {
+   "type": "object",
+   "required": [
+    "method"
+   ],
+   "properties": {
+    "method": {
+     "enum": [
+      "mesh_surface_gradient",
+      "rotation_vector",
+      "none"
+     ]
+    }
+   }
+  },
+  "units": {
+   "type": "object"
+  }
+ }
+}

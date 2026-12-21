@@ -1,0 +1,20 @@
+{
+ "schema": "agard-gui-status/1",
+ "description": "Project status shown by the Quiver GUI in the public source repository. It summarises README.md (sections 'Verification' and 'Known limitations'); README.md is authoritative.",
+ "baseline": {
+  "commit": "see git log",
+  "milestone": "public source preview 0.18.0.dev0",
+  "status": "RESEARCH SOFTWARE - NOT FULLY VERIFIED",
+  "record": "README.md"
+ },
+ "scope_rules": [
+  "Quiver is research and development software. It is not certified and not qualified for industrial or airworthiness use.",
+  "The aerodynamics are linear, subsonic and planar (VLM / DLM). They do not predict transonic effects such as the transonic dip.",
+  "p-k damping g is physical only near g = 0; strongly damped and non-oscillatory roots are not physical results.",
+  "Agreement between two computations (cache reuse, regression, another DLM code) is verification at most, never physical validation.",
+  "A sweep that ends inconclusive, not converged or failed is never a stability statement."
+ ],
+ "deviations": [],
+ "open_issues_shown": [],
+ "execution_note": "Flutter runs started from the GUI execute in a separate process tree under a wall-clock limit and can be cancelled; a timed-out or cancelled run is reported as aborted, never as stable. Known numerical limitations and open issues are listed in README.md and in the repository's issue tracker."
+}

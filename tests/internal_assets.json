@@ -1,0 +1,669 @@
+{
+ "schema": "quiver-internal-asset-tests/1",
+ "tests": [
+  {
+   "test": "tests/regression/test_m3_structure.py::test_A0_reproducible_with_calculix",
+   "reason": "M3 CalculiX results of model A0 (class 5) and internal tool tools/m3/m3_common.py"
+  },
+  {
+   "test": "tests/regression/test_m3b.py::test_exported_gaf_tables_reproducible",
+   "reason": "M3b results (AGARD 445.6, class 5) and internal tool tools/m3b/m3b_common.py"
+  },
+  {
+   "test": "tests/regression/test_m4_aerodynamics.py::test_agard_mesh_convergence_first_order",
+   "reason": "internal file data/processed/aero/agard4456_planform.json (not exported)"
+  },
+  {
+   "test": "tests/regression/test_m4_aerodynamics.py::test_agard_parabolic_vs_quartic",
+   "reason": "internal file data/processed/aero/agard4456_planform.json (not exported)"
+  },
+  {
+   "test": "tests/regression/test_m6_flutter.py::test_baseline_reproducible",
+   "reason": "frozen M6 predictions results/m6 (AGARD 445.6, class 5) and internal tool tools/m6/m6_common.py"
+  },
+  {
+   "test": "tests/regression/test_m6_flutter.py::test_frozen_manifest_checksums",
+   "reason": "frozen M6 predictions results/m6 (AGARD 445.6, class 5) and internal tool tools/m6/m6_common.py"
+  },
+  {
+   "test": "tests/regression/test_m7a_dlm_independent.py::test_2d_fresh_point_matches_jordan",
+   "reason": "M7a results and internal tools tools/m7a/compare_2d.py, tools/m7a/dlm_2d_compressible.py"
+  },
+  {
+   "test": "tests/regression/test_m7a_dlm_independent.py::test_ar2_fresh_point_vs_kernel_function",
+   "reason": "M7a results and internal tool tools/m7a/ar2_rect_r48.py (ARC R&M 2932 reference, class U)"
+  },
+  {
+   "test": "tests/regression/test_m9_1_cases.py::test_agard_annotations_label_historical_vs_new",
+   "reason": "internal file cases/agard445_6/agard445_6_R.case.json (not exported)"
+  },
+  {
+   "test": "tests/regression/test_m9_1_cases.py::test_agard_cases_valid",
+   "reason": "AGARD 445.6 cases cases/agard445_6 (class 5 data, local only)"
+  },
+  {
+   "test": "tests/regression/test_m9_1_cases.py::test_agard_flutter_settings_match_frozen_chain",
+   "reason": "internal tool tools/m9_1/build_agard_cases.py (not exported)"
+  },
+  {
+   "test": "tests/regression/test_m9_1_cases.py::test_agard_frequencies_and_datasets",
+   "reason": "internal file data/processed/modal_reference_v1.0/metadata.json (not exported)"
+  },
+  {
+   "test": "tests/regression/test_m9_1_cases.py::test_agard_inputs_checksums_are_current_files",
+   "reason": "internal file cases/agard445_6/agard445_6_R.case.json (not exported)"
+  },
+  {
+   "test": "tests/regression/test_m9_1_cases.py::test_agard_k_grid_and_modes_match_frozen_gaf_tables",
+   "reason": "internal file data/processed/gaf/m3b/agard_weakened3_gaf_caseA_M0p499_32x64_quartic_ips_rot.npz (not exported)"
+  },
+  {
+   "test": "tests/regression/test_m9_1_cases.py::test_agard_mesh_bitwise",
+   "reason": "AGARD 445.6 cases cases/agard445_6 (class 5 data, local only)"
+  },
+  {
+   "test": "tests/regression/test_m9_1_cases.py::test_agard_reference_values",
+   "reason": "internal file data/processed/aero/agard4456_planform.json (not exported)"
+  },
+  {
+   "test": "tests/regression/test_m9_1_cases.py::test_case_files_equal_a_fresh_build",
+   "reason": "internal tool tools/m9_1/build_agard_cases.py (not exported)"
+  },
+  {
+   "test": "tests/regression/test_m9_1_cases.py::test_disguised_agard_geometry_and_units_invariant",
+   "reason": "internal file cases/agard445_6/agard445_6_R.case.json (not exported)"
+  },
+  {
+   "test": "tests/regression/test_m9_1_cases.py::test_disguised_frame_shift_detected_if_inconsistent",
+   "reason": "internal file cases/agard445_6/agard445_6_R.case.json (not exported)"
+  },
+  {
+   "test": "tests/regression/test_m9_1_cases.py::test_disguised_modal_permutation_and_sign_is_a_basis_change",
+   "reason": "internal file data/processed/gaf/m3b/agard_weakened3_gaf_caseA_M0p499_32x64_quartic_ips_rot.npz (not exported)"
+  },
+  {
+   "test": "tests/regression/test_m9_1_cases.py::test_retained_order_permutes_case_metadata_consistently",
+   "reason": "internal file cases/agard445_6/agard445_6_A.case.json (not exported)"
+  },
+  {
+   "test": "tests/regression/test_m9_5_flutter_execution.py::test_DEV5_hump_search_record_classification",
+   "reason": "internal tool tools/m9_5/hump_search.py (not exported)"
+  },
+  {
+   "test": "tests/regression/test_m9_5_flutter_execution.py::test_F1_agard_R_rerun_matches_the_written_results",
+   "reason": "AGARD 445.6 run agard445_6_R (class 5 data) and internal tool tools/m11_2/compare_m9_5.py"
+  },
+  {
+   "test": "tests/regression/test_m9_5_flutter_execution.py::test_F1_plate_rerun_matches_the_written_results",
+   "reason": "internal tool tools/m11_2/compare_m9_5.py (compares a rerun with the stored results; reached once a work/ aero-matrix store exists)"
+  },
+  {
+   "test": "tests/regression/test_m9_5_flutter_execution.py::test_OI59_tracking_collapse_record_and_live_steps",
+   "reason": "internal tool tools/m9_5/hump_point_trace.py (not exported)"
+  },
+  {
+   "test": "tests/regression/test_m9_5_flutter_execution.py::test_R_reproduces_the_frozen_predictions_to_round_off",
+   "reason": "internal file results/m9_5/regression/m9_5_agard_regression.json (not exported)"
+  },
+  {
+   "test": "tests/regression/test_m9_5_flutter_execution.py::test_agard_regression_passes_except_the_documented_deviations",
+   "reason": "internal file results/m9_5/regression/m9_5_agard_regression.json (not exported)"
+  },
+  {
+   "test": "tests/regression/test_m9_5_flutter_execution.py::test_agard_regression_tolerances_are_the_preregistered_ones",
+   "reason": "internal file results/m9_5/regression/m9_5_agard_regression.json (not exported)"
+  },
+  {
+   "test": "tests/regression/test_m9_5_flutter_execution.py::test_builders_reproduce_byte_exactly",
+   "reason": "internal tool tools/m9_5/make_schemas.py (not exported)"
+  },
+  {
+   "test": "tests/regression/test_m9_5_flutter_execution.py::test_deviation_DEV1_is_confined_to_strongly_damped_roots",
+   "reason": "internal file results/m9_5/regression/m9_5_agard_regression.json (not exported)"
+  },
+  {
+   "test": "tests/regression/test_m9_5_flutter_execution.py::test_disguises_record",
+   "reason": "internal file results/m9_5/regression/m9_5_disguise.json (not exported)"
+  },
+  {
+   "test": "tests/regression/test_m9_5_flutter_execution.py::test_fresh_vs_store_live_8x16",
+   "reason": "internal tool tools/m9_5/fresh_vs_store.py and the Git-excluded aero-matrix store"
+  },
+  {
+   "test": "tests/regression/test_m9_5_flutter_execution.py::test_fresh_vs_store_record_full_complex_qss_and_gaf",
+   "reason": "internal file results/m9_5/regression/m9_5_fresh_vs_store.json (not exported)"
+  },
+  {
+   "test": "tests/regression/test_m9_5_flutter_execution.py::test_negative_examples_live_sample",
+   "reason": "internal tool tools/m9_5/negatives.py (every parameter imports it; the plate parameter reaches it once a work/ aero-matrix store exists)"
+  },
+  {
+   "test": "tests/regression/test_m9_5_flutter_execution.py::test_negative_examples_record_covers_every_fatal_code_without_numerical_work",
+   "reason": "internal regression record results/m9_5/regression/m9_5_negative_examples.json"
+  },
+  {
+   "test": "tests/regression/test_m9_5_flutter_execution.py::test_pk_flag_audit_record",
+   "reason": "internal file results/m9_5/regression/m9_5_pk_flag_audit.json (not exported)"
+  },
+  {
+   "test": "tests/regression/test_m9_5_flutter_execution.py::test_results_files_are_the_expected_set",
+   "reason": "complete internal results set results/m9_5 (includes AGARD 445.6 runs, class 5)"
+  },
+  {
+   "test": "tests/unit/test_aero3d_dlm.py::test_conditioning_reported_and_reasonable",
+   "reason": "internal file data/processed/aero/agard4456_planform.json (not exported)"
+  },
+  {
+   "test": "tests/unit/test_aero3d_dlm.py::test_harmonic_convention_and_aerodynamic_damping_of_plunge",
+   "reason": "internal file data/processed/aero/agard4456_planform.json (not exported)"
+  },
+  {
+   "test": "tests/unit/test_aero3d_dlm.py::test_low_frequency_limit_is_continuous_and_linear_in_k",
+   "reason": "internal file data/processed/aero/agard4456_planform.json (not exported)"
+  },
+  {
+   "test": "tests/unit/test_aero3d_dlm.py::test_reduced_frequency_adapter_and_dimensional_scaling",
+   "reason": "internal file data/processed/aero/agard4456_planform.json (not exported)"
+  },
+  {
+   "test": "tests/unit/test_aero3d_dlm.py::test_steady_kernel_equals_vlm_mach_dependence",
+   "reason": "internal file data/processed/aero/agard4456_planform.json (not exported)"
+  },
+  {
+   "test": "tests/unit/test_aero3d_mesh_vlm.py::test_T1_T4_positive_incidence_gives_positive_lift_everywhere",
+   "reason": "internal file data/processed/aero/agard4456_planform.json (not exported)"
+  },
+  {
+   "test": "tests/unit/test_aero3d_mesh_vlm.py::test_T2_mesh_convergence_agard_richardson",
+   "reason": "internal file data/processed/aero/agard4456_planform.json (not exported)"
+  },
+  {
+   "test": "tests/unit/test_aero3d_mesh_vlm.py::test_agard_planform_from_register",
+   "reason": "internal file data/processed/aero/agard4456_planform.json (not exported)"
+  },
+  {
+   "test": "tests/unit/test_aero3d_mesh_vlm.py::test_mirror_keeps_left_to_right_orientation",
+   "reason": "internal file data/processed/aero/agard4456_planform.json (not exported)"
+  },
+  {
+   "test": "tests/unit/test_aero3d_mesh_vlm.py::test_vlm_matrix_dimensionless_scaling_and_translation",
+   "reason": "internal file data/processed/aero/agard4456_planform.json (not exported)"
+  },
+  {
+   "test": "tests/unit/test_aerocase.py::test_modal_scale_matches_frozen_tm100492_conversion",
+   "reason": "internal file data/processed/modal_reference_v1.0/tm100492_weakened3_modes_original_units.csv (not exported)"
+  },
+  {
+   "test": "tests/unit/test_aerocase.py::test_oi51_on_m8_6_pressure_table",
+   "reason": "internal file data/processed/pressure/m7_modal_dcp_kf_v1.npz (not exported)"
+  },
+  {
+   "test": "tests/unit/test_aerocase.py::test_verify_all_cases_group_agrees_with_canonical_form",
+   "reason": "internal tool tools/verify_all.py (not exported)"
+  },
+  {
+   "test": "tests/unit/test_aeromatrix_atomic_store.py::test_format_is_unchanged_and_frozen_store_reads_prototype_entries",
+   "reason": "internal Git history (the public repository starts with a new history)"
+  },
+  {
+   "test": "tests/unit/test_aeromatrix_cp009.py::test_registry_equals_the_git_blob_builder_output",
+   "reason": "internal Git history and internal tool tools/m11_3/build_legacy_generators.py"
+  },
+  {
+   "test": "tests/unit/test_coupling.py::test_frozen_dataset_unchanged",
+   "reason": "internal file data/processed/modal_reference_v1.0/MANIFEST.sha256 (not exported)"
+  },
+  {
+   "test": "tests/unit/test_coupling.py::test_gaf_equals_direct_discrete_virtual_work",
+   "reason": "internal file data/processed/aero/agard4456_planform.json (not exported)"
+  },
+  {
+   "test": "tests/unit/test_coupling.py::test_grid_spline_exact_for_separable_cubics",
+   "reason": "internal file data/processed/modal_reference_v1.0/metadata.json (not exported)"
+  },
+  {
+   "test": "tests/unit/test_coupling.py::test_ips_interpolates_data_and_reproduces_linear_fields",
+   "reason": "frozen AGARD 445.6 modal reference data/processed/modal_reference_v1.0 (class 5, local only)"
+  },
+  {
+   "test": "tests/unit/test_coupling.py::test_low_frequency_limit",
+   "reason": "internal file data/processed/aero/agard4456_planform.json (not exported)"
+  },
+  {
+   "test": "tests/unit/test_coupling.py::test_mass_normalisation_evidence_from_m1",
+   "reason": "internal file data/processed/modal_normalisation_check.csv (not exported)"
+  },
+  {
+   "test": "tests/unit/test_coupling.py::test_modal_import_conventions_and_frequency_sets",
+   "reason": "internal file data/processed/modal_reference_v1.0/metadata.json (not exported)"
+  },
+  {
+   "test": "tests/unit/test_coupling.py::test_mode_identification_independent_of_frequency",
+   "reason": "internal file data/processed/modal_reference_v1.0/metadata.json (not exported)"
+  },
+  {
+   "test": "tests/unit/test_coupling.py::test_mode_scaling_invariance",
+   "reason": "internal file data/processed/aero/agard4456_planform.json (not exported)"
+  },
+  {
+   "test": "tests/unit/test_coupling.py::test_normalwash_of_analytic_fields",
+   "reason": "internal file data/processed/aero/agard4456_planform.json (not exported)"
+  },
+  {
+   "test": "tests/unit/test_coupling.py::test_rigid_modes_reproduce_direct_aerodynamics",
+   "reason": "internal file data/processed/aero/agard4456_planform.json (not exported)"
+  },
+  {
+   "test": "tests/unit/test_coupling.py::test_slope_reconstruction_against_independent_fe_rotations",
+   "reason": "frozen AGARD 445.6 modal reference data/processed/modal_reference_v1.0 (class 5, local only)"
+  },
+  {
+   "test": "tests/unit/test_coupling.py::test_virtual_work_identity_and_rigid_fields",
+   "reason": "internal file data/processed/aero/agard4456_planform.json (not exported)"
+  },
+  {
+   "test": "tests/unit/test_flutter3d.py::test_density_continuation_tracks_roots_from_vacuum",
+   "reason": "internal file data/processed/modal_reference_v1.0/metadata.json (not exported)"
+  },
+  {
+   "test": "tests/unit/test_flutter3d.py::test_dimensional_consistency_unit_system_invariance",
+   "reason": "internal file data/processed/modal_reference_v1.0/metadata.json (not exported)"
+  },
+  {
+   "test": "tests/unit/test_flutter3d.py::test_flight_condition_loader_reads_conditions_only",
+   "reason": "internal file data/processed/tnd1616_flutter_points_air_weakened_model3.csv (not exported)"
+  },
+  {
+   "test": "tests/unit/test_flutter3d.py::test_matched_V_density_solution_is_consistent_with_fixed_rho_solution",
+   "reason": "internal file data/processed/modal_reference_v1.0/metadata.json (not exported)"
+  },
+  {
+   "test": "tests/unit/test_flutter3d.py::test_mode_scaling_invariance_of_flutter_point",
+   "reason": "internal file data/processed/modal_reference_v1.0/metadata.json (not exported)"
+  },
+  {
+   "test": "tests/unit/test_flutter3d.py::test_no_extrapolation_and_mode_subset",
+   "reason": "internal file data/processed/gaf/agard_weakened3_gaf_M0p499_32x64.npz (not exported)"
+  },
+  {
+   "test": "tests/unit/test_flutter3d.py::test_structural_damping_effects",
+   "reason": "internal file data/processed/modal_reference_v1.0/metadata.json (not exported)"
+  },
+  {
+   "test": "tests/unit/test_flutter3d.py::test_system_assembly_units_and_zero_airspeed_frequencies",
+   "reason": "internal file data/processed/modal_reference_v1.0/metadata.json (not exported)"
+  },
+  {
+   "test": "tests/unit/test_flutter_run_analytic.py::test_G2_driver_rechecks_flight_states_without_the_validator",
+   "reason": "internal file cases/agard445_6_generic/agard445_6_R_generic_import.case.json (not exported)"
+  },
+  {
+   "test": "tests/unit/test_flutter_run_analytic.py::test_G2_fixed_mach_sweep_is_labelled_and_dynamic_pressure_is_the_system_one",
+   "reason": "AGARD 445.6 case cases/agard445_6_generic (class 5 data, local only)"
+  },
+  {
+   "test": "tests/unit/test_flutter_run_analytic.py::test_G3_plan_lists_missing_matrices_without_numerical_work",
+   "reason": "internal tool tools/m9_5/negatives.py (not exported)"
+  },
+  {
+   "test": "tests/unit/test_flutter_run_analytic.py::test_G3_plan_lists_reuse_without_numerical_work",
+   "reason": "Git-excluded legacy Q_ss caches and internal tool tools/m9_5/negatives.py"
+  },
+  {
+   "test": "tests/unit/test_flutter_run_analytic.py::test_OI58_driver_never_reports_stable_and_divergence_comes_first",
+   "reason": "internal tool tools/m9_5/oi58_repro.py (not exported)"
+  },
+  {
+   "test": "tests/unit/test_flutter_run_analytic.py::test_OI58_minimal_reproduction_single_pk_solve_call",
+   "reason": "internal tool tools/m9_5/oi58_repro.py (not exported)"
+  },
+  {
+   "test": "tests/unit/test_flutter_run_analytic.py::test_OI58_real_root_is_classified_non_oscillatory",
+   "reason": "internal tool tools/m9_5/oi58_repro.py (not exported)"
+  },
+  {
+   "test": "tests/unit/test_flutter_run_analytic.py::test_T0_modal_system_equals_agard_system_bitwise",
+   "reason": "internal file data/processed/modal_reference_v1.0/metadata.json (not exported)"
+  },
+  {
+   "test": "tests/unit/test_flutter_run_analytic.py::test_T8_multiple_crossings_on_one_branch",
+   "reason": "internal tool tools/m9_5/hump_search.py; without it this strict xfail would pass for the wrong reason (ModuleNotFoundError)"
+  },
+  {
+   "test": "tests/unit/test_flutter_run_analytic.py::test_frame_consistency_gate",
+   "reason": "internal file cases/agard445_6_generic/agard445_6_R_generic_import.case.json (not exported)"
+  },
+  {
+   "test": "tests/unit/test_flutter_run_analytic.py::test_solver_settings_gate_has_no_defaults",
+   "reason": "internal file cases/agard445_6_generic/agard445_6_R_generic_import.case.json (not exported)"
+  },
+  {
+   "test": "tests/unit/test_gui_backend.py::test_cancel_terminates_the_whole_tree_and_one_job_at_a_time",
+   "reason": "AGARD 445.6 run agard445_6_R (class 5 data, local only)"
+  },
+  {
+   "test": "tests/unit/test_gui_backend.py::test_concurrent_starts_never_run_two_solver_trees",
+   "reason": "AGARD 445.6 run agard445_6_R / agard445_6_B (class 5 data, local only)"
+  },
+  {
+   "test": "tests/unit/test_gui_backend.py::test_dev5_split_is_shown_as_dev5b_only",
+   "reason": "internal regression record results/m9_5/regression (AGARD deviations DEV-n)"
+  },
+  {
+   "test": "tests/unit/test_gui_backend.py::test_failed_process_start_leaves_no_job_and_no_folder",
+   "reason": "AGARD 445.6 run agard445_6_R (class 5 data, local only)"
+  },
+  {
+   "test": "tests/unit/test_gui_backend.py::test_geometry_is_the_coupling_data_and_the_spline_reproduces_it[agard445_6_R]",
+   "reason": "AGARD 445.6 run agard445_6_R (class 5 data, local only); the synthetic_plate parameter runs"
+  },
+  {
+   "test": "tests/unit/test_gui_backend.py::test_open_issues_are_read_live_and_the_solver_issues_stay_open",
+   "reason": "internal issue register docs/open_issues.md (OI-69)"
+  },
+  {
+   "test": "tests/unit/test_gui_backend.py::test_server_serves_the_app_and_refuses_unsafe_requests",
+   "reason": "AGARD 445.6 run agard445_6_R (class 5 data, local only)"
+  },
+  {
+   "test": "tests/unit/test_gui_backend.py::test_timeout_terminates_the_whole_tree_and_is_never_stable",
+   "reason": "AGARD 445.6 run agard445_6_R (class 5 data, local only)"
+  },
+  {
+   "test": "tests/unit/test_gui_backend.py::test_unknown_identifiers_are_refused",
+   "reason": "AGARD 445.6 run agard445_6_R (class 5 data, local only)"
+  },
+  {
+   "test": "tests/unit/test_gui_backend.py::test_validation_and_plan_do_no_numerical_work",
+   "reason": "AGARD 445.6 run agard445_6_R (class 5 data, local only)"
+  },
+  {
+   "test": "tests/unit/test_gui_browser.py::test_aeroelastic_shape_is_the_stored_eigenvector_on_the_stored_modes",
+   "reason": "AGARD 445.6 run agard445_6_R (class 5 data, local only)"
+  },
+  {
+   "test": "tests/unit/test_gui_browser.py::test_invalid_point_has_no_shape_and_synthetic_case_is_labelled",
+   "reason": "AGARD 445.6 run agard445_6_R (class 5 data, local only)"
+  },
+  {
+   "test": "tests/unit/test_gui_browser.py::test_page_loads_without_errors_and_shows_the_verification_status",
+   "reason": "internal verification status gui/status.json (the public tree ships its own status)"
+  },
+  {
+   "test": "tests/unit/test_gui_clean_start.py::test_clean_start_without_fe_modal_files",
+   "reason": "AGARD 445.6 run agard445_6_A (class 5 data, local only)"
+  },
+  {
+   "test": "tests/unit/test_gui_m10_3.py::test_dlm_panel_properties_come_from_the_stored_mesh",
+   "reason": "AGARD 445.6 run agard445_6_R (class 5 data, local only)"
+  },
+  {
+   "test": "tests/unit/test_gui_m10_3.py::test_model_r_has_no_fe_representation",
+   "reason": "AGARD 445.6 run agard445_6_R (class 5 data, local only)"
+  },
+  {
+   "test": "tests/unit/test_gui_m10_3.py::test_open_server_on_a_free_port_answers_and_checks_host_and_origin",
+   "reason": "AGARD 445.6 run agard445_6_R (class 5 data, local only)"
+  },
+  {
+   "test": "tests/unit/test_gui_m10_3.py::test_shortcuts_are_documented_and_never_taken_from_form_fields",
+   "reason": "full GUI user guide docs/gui/user_guide.md (checks its section 10; the public quick guide lists the same shortcuts)"
+  },
+  {
+   "test": "tests/unit/test_m11_2_driver_assessment.py::test_OI59_frozen_collapse_is_reported_unresolved_and_the_case_inconclusive",
+   "reason": "internal tools tools/m9_5/hump_search.py, tools/m9_5/hump_point_diag.py"
+  },
+  {
+   "test": "tests/unit/test_m11_2_driver_assessment.py::test_OI59_sr003_continuation_resolves_point_19",
+   "reason": "internal tool tools/m9_5/hump_search.py (not exported)"
+  },
+  {
+   "test": "tests/unit/test_m11_gui_examples.py::test_bad_ids_and_incomplete_run_files",
+   "reason": "internal example library examples/ (classes 4 and 5, not exported)"
+  },
+  {
+   "test": "tests/unit/test_m11_gui_examples.py::test_catalog_annotation",
+   "reason": "internal example library examples/catalog.json (classes 4 and 5, not exported)"
+  },
+  {
+   "test": "tests/unit/test_m11_gui_examples.py::test_concurrent_copies_give_one_complete_copy",
+   "reason": "internal example library examples/ (classes 4 and 5, not exported)"
+  },
+  {
+   "test": "tests/unit/test_m11_gui_examples.py::test_copied_runs_in_gui_catalogue_and_routes",
+   "reason": "internal example library examples/ (classes 4 and 5, not exported)"
+  },
+  {
+   "test": "tests/unit/test_m11_gui_examples.py::test_copy_goland",
+   "reason": "internal example library examples/ (classes 4 and 5, not exported)"
+  },
+  {
+   "test": "tests/unit/test_m11_gui_examples.py::test_copy_refusals",
+   "reason": "internal example library examples/ (classes 4 and 5, not exported)"
+  },
+  {
+   "test": "tests/unit/test_m11_gui_examples.py::test_driver_plans_the_copy",
+   "reason": "internal example library examples/ (classes 4 and 5, not exported)"
+  },
+  {
+   "test": "tests/unit/test_m11_gui_examples.py::test_failed_copy_leaves_nothing_and_staging_is_never_listed",
+   "reason": "internal example library examples/ (classes 4 and 5, not exported)"
+  },
+  {
+   "test": "tests/unit/test_m11_gui_examples.py::test_installer_offers_examples_as_optional_component",
+   "reason": "internal tool tools/packaging/build_windows.py (not exported)"
+  },
+  {
+   "test": "tests/unit/test_m12_1_c3d20r_slopes.py::test_algorithms_agree_when_w_is_odd_in_z",
+   "reason": "internal file data/processed/agard4456_reference_fem_joints.csv (not exported)"
+  },
+  {
+   "test": "tests/unit/test_m12_1_c3d20r_slopes.py::test_both_algorithms_reproduce_a_quadratic_planform_field",
+   "reason": "AGARD 445.6 joint grid data/processed/agard4456_reference_fem_joints.csv (class 5, local only)"
+  },
+  {
+   "test": "tests/unit/test_m12_1_c3d20r_slopes.py::test_c3d20r_node_order_and_midside_positions",
+   "reason": "internal file data/processed/agard4456_reference_fem_joints.csv (not exported)"
+  },
+  {
+   "test": "tests/unit/test_m12_1_c3d20r_slopes.py::test_difference_is_exactly_the_gradient_of_the_pinch",
+   "reason": "internal file data/processed/agard4456_reference_fem_joints.csv (not exported)"
+  },
+  {
+   "test": "tests/unit/test_m12_gui_browser.py::test_dcp_on_panels_is_the_gated_server_field",
+   "reason": "AGARD 445.6 run agard445_6_R (class 5 data, local only)"
+  },
+  {
+   "test": "tests/unit/test_m12_gui_browser.py::test_exports_from_the_ui_carry_metadata",
+   "reason": "AGARD 445.6 run agard445_6_R (class 5 data, local only)"
+  },
+  {
+   "test": "tests/unit/test_m12_gui_browser.py::test_fields_and_diagnostics_tabs_render",
+   "reason": "AGARD 445.6 run agard445_6_R (class 5 data, local only)"
+  },
+  {
+   "test": "tests/unit/test_m12_gui_browser.py::test_model_A_fields_tab_shows_G2_G2E_failed_and_the_A1_route",
+   "reason": "AGARD 445.6 run agard445_6_A (class 5 data, local only)"
+  },
+  {
+   "test": "tests/unit/test_m12_gui_browser.py::test_model_B_fields_tab_shows_G2_failed_and_the_G2RB_route",
+   "reason": "AGARD 445.6 run agard445_6_B (class 5 data, local only)"
+  },
+  {
+   "test": "tests/unit/test_m12_gui_browser.py::test_o2_3_colours_do_not_depend_on_scale",
+   "reason": "AGARD 445.6 run agard445_6_R (class 5 data, local only) (stored Delta c_p tables)"
+  },
+  {
+   "test": "tests/unit/test_m12_gui_browser.py::test_unavailable_fields_state_their_reason",
+   "reason": "AGARD 445.6 run agard445_6_R (class 5 data, local only) (stored Delta c_p tables)"
+  },
+  {
+   "test": "tests/unit/test_m12_gui_browser.py::test_w_field_is_n1_normalised_and_shape_oracle_unchanged",
+   "reason": "AGARD 445.6 run agard445_6_R (class 5 data, local only)"
+  },
+  {
+   "test": "tests/unit/test_m12_gui_post.py::test_O6_1_csv_round_trip_and_O6_4_metadata",
+   "reason": "AGARD 445.6 run agard445_6_R (class 5 data, local only)"
+  },
+  {
+   "test": "tests/unit/test_m12_gui_post.py::test_O6_2_vtp_round_trip",
+   "reason": "AGARD 445.6 run agard445_6_R (class 5 data, local only)"
+  },
+  {
+   "test": "tests/unit/test_m12_gui_post.py::test_O6_3_png_and_svg_metadata",
+   "reason": "AGARD 445.6 run agard445_6_R (class 5 data, local only)"
+  },
+  {
+   "test": "tests/unit/test_m12_gui_post.py::test_existing_labels_unchanged",
+   "reason": "AGARD 445.6 run agard445_6_A (class 5 data, local only) and internal deviation labels DEV-n"
+  },
+  {
+   "test": "tests/unit/test_m12_gui_post.py::test_exports_refuse_unavailable_fields_and_bad_formats",
+   "reason": "AGARD 445.6 run agard445_6_R (class 5 data, local only)"
+  },
+  {
+   "test": "tests/unit/test_m12_gui_post.py::test_metadata_k_point_is_separate_from_k_crit",
+   "reason": "AGARD 445.6 run agard445_6_R (class 5 data, local only)"
+  },
+  {
+   "test": "tests/unit/test_m12_gui_post.py::test_routes_answer_and_refuse_with_reasons",
+   "reason": "AGARD 445.6 run agard445_6_R (class 5 data, local only)"
+  },
+  {
+   "test": "tests/unit/test_m12_gui_post.py::test_sweep_work_and_diagnostics_csv",
+   "reason": "AGARD 445.6 run agard445_6_R (class 5 data, local only)"
+  },
+  {
+   "test": "tests/unit/test_m12_palettes.py::test_registry_is_reproducible_from_the_generator",
+   "reason": "internal tool tools/m12/build_palettes.py (not exported)"
+  },
+  {
+   "test": "tests/unit/test_m13_gui_browser.py::test_examples_dialog_shows_contents_and_opens_only_catalogue_runs",
+   "reason": "internal example library examples/catalog.json and AGARD 445.6 runs (not exported)"
+  },
+  {
+   "test": "tests/unit/test_m13_gui_post.py::test_p1_sync_enabled_for_agard_with_positive_real_factor",
+   "reason": "AGARD 445.6 runs agard445_6_R / A / B (class 5 data, local only)"
+  },
+  {
+   "test": "tests/unit/test_m13_gui_post.py::test_p1_sync_refuses_a_zero_coordinate_vector",
+   "reason": "AGARD 445.6 run agard445_6_R (class 5 data, local only)"
+  },
+  {
+   "test": "tests/unit/test_m13_gui_post.py::test_x1_x4_contents_classes_and_status",
+   "reason": "internal example library examples/catalog.json and AGARD 445.6 runs (not exported)"
+  },
+  {
+   "test": "tests/unit/test_m13_gui_post.py::test_x2_copy_as_new_folder_and_modification_detection",
+   "reason": "internal example library examples/ (classes 4 and 5, not exported)"
+  },
+  {
+   "test": "tests/unit/test_m13_gui_post.py::test_x2_x3_new_folder_refusals_and_no_computation",
+   "reason": "internal example library examples/ (classes 4 and 5, not exported)"
+  },
+  {
+   "test": "tests/unit/test_m17_review_c.py::test_boolean_and_integer_are_not_equal",
+   "reason": "M17 installed-acceptance evidence verification_logs/M17_evidence (A0 job, local only)"
+  },
+  {
+   "test": "tests/unit/test_m17_review_c.py::test_bracketed_label_free_instability_before_the_crossing_is_not_the_onset",
+   "reason": "M17 installed-acceptance evidence verification_logs/M17_evidence (A0 job, local only)"
+  },
+  {
+   "test": "tests/unit/test_m17_review_c.py::test_cancelled_job_with_a_written_conclusive_sweep_shows_the_job_outcome",
+   "reason": "M17 installed-acceptance evidence verification_logs/M17_evidence (A0 job, local only)"
+  },
+  {
+   "test": "tests/unit/test_m17_review_c.py::test_contradictory_stored_block_is_not_the_onset",
+   "reason": "M17 installed-acceptance evidence verification_logs/M17_evidence (A0 job, local only)"
+  },
+  {
+   "test": "tests/unit/test_m17_review_c.py::test_divergence_first_makes_the_crossing_not_the_onset",
+   "reason": "M17 installed-acceptance evidence verification_logs/M17_evidence (A0 job, local only)"
+  },
+  {
+   "test": "tests/unit/test_m17_review_c.py::test_mixed_job_is_registered_for_inspection_and_not_conclusive",
+   "reason": "M17 installed-acceptance evidence verification_logs/M17_evidence (A0 job, local only)"
+  },
+  {
+   "test": "tests/unit/test_m17_review_c.py::test_onset_candidate_is_unchanged",
+   "reason": "M17 installed-acceptance evidence verification_logs/M17_evidence (A0 job, local only)"
+  },
+  {
+   "test": "tests/unit/test_m17_review_c.py::test_present_null_outcome_is_malformed",
+   "reason": "M17 installed-acceptance evidence verification_logs/M17_evidence (A0 job, local only)"
+  },
+  {
+   "test": "tests/unit/test_m17_review_c.py::test_results_api_relabels_the_crossing_and_keeps_its_mode",
+   "reason": "M17 installed-acceptance evidence verification_logs/M17_evidence (A0 job, local only)"
+  },
+  {
+   "test": "tests/unit/test_m17_review_c.py::test_role_of_the_crossing_in_the_three_installed_sweeps",
+   "reason": "M17 installed-acceptance evidence verification_logs/M17_evidence (A0 job, local only)"
+  },
+  {
+   "test": "tests/unit/test_m17_review_c.py::test_stability_note_uses_the_rule_of_the_outcome",
+   "reason": "M17 installed-acceptance evidence verification_logs/M17_evidence (A0 job, local only)"
+  },
+  {
+   "test": "tests/unit/test_m17_review_c.py::test_stored_outcome_mismatch_is_never_registered",
+   "reason": "M17 installed-acceptance evidence verification_logs/M17_evidence (A0 job, local only)"
+  },
+  {
+   "test": "tests/unit/test_m17_review_c.py::test_summary_and_cli_name_the_crossing_by_its_role",
+   "reason": "M17 installed-acceptance evidence verification_logs/M17_evidence (A0 job, local only)"
+  },
+  {
+   "test": "tests/unit/test_m17_verification_matrix.py::test_11_fixture_A2_one_certified_loss_event",
+   "reason": "internal file tests/data/m17/oi60_fixture_gaf.npz (not exported)"
+  },
+  {
+   "test": "tests/unit/test_m17_verification_matrix.py::test_11_fixture_A3_against_frozen_worktree_run",
+   "reason": "internal file tests/data/m17/oi60_fixture_gaf.npz (not exported)"
+  },
+  {
+   "test": "tests/unit/test_m17_verification_matrix.py::test_11_fixture_A3_values_equal_frozen_run2",
+   "reason": "internal file tests/data/m17/oi60_fixture_gaf.npz (not exported)"
+  },
+  {
+   "test": "tests/unit/test_m17_verification_matrix.py::test_11_fixture_A4_outcome_unstable_at_sweep_start",
+   "reason": "internal file tests/data/m17/oi60_fixture_gaf.npz (not exported)"
+  },
+  {
+   "test": "tests/unit/test_m17_verification_matrix.py::test_11_fixture_A9_consistency_measured",
+   "reason": "internal file tests/data/m17/oi60_fixture_gaf.npz (not exported)"
+  },
+  {
+   "test": "tests/unit/test_m17_verification_matrix.py::test_11_fixture_A9_consistency_within_tolerance",
+   "reason": "internal file tests/data/m17/oi60_fixture_gaf.npz (not exported; A0-derived OI-60 fixture); without it this strict xfail would pass for the wrong reason (FileNotFoundError)"
+  },
+  {
+   "test": "tests/unit/test_m17_verification_matrix.py::test_11_fixture_P1_pk_solve_calls",
+   "reason": "internal file tests/data/m17/oi60_fixture_gaf.npz (not exported)"
+  },
+  {
+   "test": "tests/unit/test_solver_discovery.py::test_D12_verify_all_and_runtime_select_the_same_executable",
+   "reason": "internal tool tools/verify_all.py (not exported)"
+  },
+  {
+   "test": "tests/unit/test_sr004_real_root_classification.py::test_A1_OI67_positive_real_root_is_certified_and_the_record_is_consistent",
+   "reason": "internal tools tools/m9_5/hump_search.py, tools/m9_5/hump_point_diag.py (fixture t8)"
+  },
+  {
+   "test": "tests/unit/test_sr004_real_root_classification.py::test_A1_stability_record_consistent_where_frozen_was_not",
+   "reason": "internal tools tools/m9_5/hump_search.py, tools/m9_5/hump_point_diag.py (fixture t8)"
+  },
+  {
+   "test": "tests/unit/test_sr005_exact_preserving_performance.py::test_P1_identity_fingerprints_recorded_and_equal",
+   "reason": "internal file results/m11_4/sr005_identity_before.json (not exported)"
+  },
+  {
+   "test": "tests/unit/test_stability.py::test_pk_fold_is_reported_not_iterated",
+   "reason": "internal file data/raw/rational_theodorsen_approximations.csv (not exported)"
+  },
+  {
+   "test": "tests/unit/test_stability.py::test_time_domain_confirms_divergence_and_oscillatory_artefact",
+   "reason": "internal file data/raw/rational_theodorsen_approximations.csv (not exported)"
+  }
+ ]
+}

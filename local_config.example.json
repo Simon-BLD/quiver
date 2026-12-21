@@ -1,0 +1,4 @@
+{
+ "_comment": "Copy to local_config.json (Git-ignored) and set the full path of the CalculiX executable. Used only when AGARD_CCX is not set. See docs/reproducibility.md.",
+ "ccx_exe": "C:/path/to/PrePoMax v3.0.0/Solver/ccx_dynamic.exe"
+}

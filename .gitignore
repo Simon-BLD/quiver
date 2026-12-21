@@ -1,0 +1,56 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ipynb_checkpoints/
+*.egg-info/
+/build/
+/dist/
+
+# Working folder: aerodynamic-matrix stores, flutter results, GUI jobs and workspaces (regenerable)
+work/
+
+# CalculiX outputs (except the small synthetic fixture of the tests)
+*.frd
+!cases/synthetic_plate/plate.frd
+*.12d
+*.sta
+*.cvg
+*.rout
+*.rin
+*.nam
+*.eig
+*.mtx
+spooles.out
+
+# Machine-local solver configuration (template: local_config.example.json)
+local_config.json
+
+# Credentials and secrets (none belong in this repository)
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa*
+credentials*.json
+secrets*.json
+
+# Editors and operating systems
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
+*.tmp
+*.bak
+*.swp
+~$*
+*.log
+.coverage
+htmlcov/
+
+# Local-only third-party benchmark material: never committed
+local_benchmarks/

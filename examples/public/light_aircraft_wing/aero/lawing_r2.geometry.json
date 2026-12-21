@@ -1,0 +1,123 @@
+{
+ "schema_version": "aerocase-aero-geometry/1.0",
+ "id": "lawing_r2",
+ "title": "Generic light-aircraft wing, tapered planform, DLM 16 x 32",
+ "kind": "synthetic",
+ "description": "Planar tapered lifting surface of the synthetic light-aircraft wing example (params.json); geometry only, no thickness or camber.",
+ "frames": [
+  {
+   "id": "wing",
+   "origin": {
+    "value": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "unit": "m"
+   },
+   "x_axis": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "y_axis": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "description": "x aft, y outboard, z up, origin at the root leading edge"
+  }
+ ],
+ "provenance": {
+  "references": [
+   {
+    "id": "params",
+    "citation": "examples/public/light_aircraft_wing/params.json (synthetic, ASM)",
+    "locator": "params.json"
+   }
+  ],
+  "parameter_classes": {
+   "semispan": "ASM",
+   "chord": "ASM",
+   "b_ref": "DER"
+  },
+  "notes": [
+   "all values are engineering assumptions of this synthetic example"
+  ]
+ },
+ "aerodynamics": {
+  "frame": "wing",
+  "formulation": {
+   "symmetry": "none"
+  },
+  "reference": {
+   "semichord_b_ref": {
+    "value": 0.65,
+    "unit": "m"
+   },
+   "note": "half of the mean geometric chord (DER)"
+  },
+  "surfaces": [
+   {
+    "id": "wing",
+    "role": "wing",
+    "kind": "segmented",
+    "stations": [
+     {
+      "id": "root",
+      "chord": {
+       "value": 1.6,
+       "unit": "m"
+      },
+      "le": {
+       "coordinates": {
+        "value": [
+         0.0,
+         0.0,
+         0.0
+        ],
+        "unit": "m"
+       }
+      }
+     },
+     {
+      "id": "tip",
+      "chord": {
+       "value": 1.0,
+       "unit": "m"
+      },
+      "le": {
+       "coordinates": {
+        "value": [
+         0.2400000000000001,
+         4.5,
+         0.0
+        ],
+        "unit": "m"
+       }
+      }
+     }
+    ],
+    "segments": [
+     {
+      "id": "s1",
+      "stations": [
+       "root",
+       "tip"
+      ],
+      "n_span": 32,
+      "span_spacing": "uniform"
+     }
+    ],
+    "chordwise": {
+     "bands": [
+      {
+       "n": 16,
+       "spacing": "uniform"
+      }
+     ]
+    }
+   }
+  ]
+ }
+}

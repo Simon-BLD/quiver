@@ -1,0 +1,334 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "aerocase-modal-dataset/1",
+ "title": "Generic structural modal dataset, metadata (meta_json) of format aerocase-modal-dataset/1 (M9.2)",
+ "description": "Arrays (NPZ): point_id (n,), xyz (n,3) [m], translation (n,3,m) [m per m of modal coordinate], optional rotation (n,3,m) [rad per m; NaN = undefined component], freq_hz (m,), mode_id (m,), generalized_mass_kg (m,) (1 after normalisation, NaN if unestablished), optional generalized_stiffness_N_m, constrained, elements_<family>_ids/conn. Canonical frame, SI, unit modal mass. Importer-specific blocks (provenance details, source_format, boundary_conditions) are allowed in addition. See docs/modal_import.md \u00a72.",
+ "type": "object",
+ "required": [
+  "schema",
+  "id",
+  "structural_model_id",
+  "provenance",
+  "units",
+  "transform",
+  "dofs",
+  "modal_coordinate",
+  "availability",
+  "frequencies",
+  "normalization",
+  "sign_convention"
+ ],
+ "properties": {
+  "schema": {
+   "const": "aerocase-modal-dataset/1"
+  },
+  "id": {
+   "type": "string",
+   "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$"
+  },
+  "structural_model_id": {
+   "type": "string",
+   "minLength": 1
+  },
+  "description": {
+   "type": "string"
+  },
+  "provenance": {
+   "type": "object",
+   "required": [
+    "importer",
+    "source_files"
+   ],
+   "properties": {
+    "importer": {
+     "type": "string"
+    },
+    "source_files": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "required": [
+       "role",
+       "path",
+       "sha256"
+      ],
+      "properties": {
+       "role": {
+        "type": "string"
+       },
+       "path": {
+        "type": "string"
+       },
+       "sha256": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$"
+       }
+      }
+     },
+     "minItems": 1
+    }
+   }
+  },
+  "units": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "native",
+    "canonical"
+   ],
+   "properties": {
+    "native": {
+     "type": "object",
+     "required": [
+      "length"
+     ],
+     "properties": {
+      "length": {
+       "type": "string"
+      },
+      "mass": {
+       "type": "string"
+      }
+     }
+    },
+    "canonical": {
+     "type": "object"
+    }
+   }
+  },
+  "transform": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "rotation",
+    "origin_m",
+    "length_factor",
+    "rule"
+   ],
+   "properties": {
+    "rotation": {
+     "type": "array",
+     "items": {
+      "type": "array",
+      "items": {
+       "type": "number"
+      },
+      "minItems": 3,
+      "maxItems": 3
+     },
+     "minItems": 3,
+     "maxItems": 3
+    },
+    "origin_m": {
+     "type": "array",
+     "items": {
+      "type": "number"
+     },
+     "minItems": 3,
+     "maxItems": 3
+    },
+    "length_factor": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    },
+    "rule": {
+     "type": "string"
+    }
+   }
+  },
+  "dofs": {
+   "type": "object",
+   "required": [
+    "translation",
+    "rotation",
+    "array_layout"
+   ]
+  },
+  "modal_coordinate": {
+   "type": "object",
+   "required": [
+    "dimension",
+    "unit"
+   ]
+  },
+  "availability": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "translation",
+    "rotation",
+    "rotation_components_defined",
+    "connectivity",
+    "constrained",
+    "generalized_stiffness",
+    "mass_matrix"
+   ],
+   "properties": {
+    "translation": {
+     "type": "boolean"
+    },
+    "rotation": {
+     "type": "boolean"
+    },
+    "connectivity": {
+     "type": "boolean"
+    },
+    "constrained": {
+     "type": "boolean"
+    },
+    "generalized_stiffness": {
+     "type": "boolean"
+    },
+    "mass_matrix": {
+     "type": "boolean"
+    },
+    "rotation_components_defined": {
+     "type": [
+      "array",
+      "null"
+     ],
+     "items": {
+      "type": "boolean"
+     }
+    }
+   }
+  },
+  "frequencies": {
+   "type": "object",
+   "required": [
+    "source",
+    "native_unit"
+   ],
+   "properties": {
+    "native_unit": {
+     "enum": [
+      "Hz",
+      "rad/s"
+     ]
+    },
+    "source": {
+     "type": "string"
+    }
+   }
+  },
+  "normalization": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "status",
+    "source",
+    "source_kind",
+    "target",
+    "native_modal_mass_kg",
+    "scale_translation",
+    "scale_rotation",
+    "checks",
+    "not_checkable",
+    "production_eligible"
+   ],
+   "properties": {
+    "status": {
+     "enum": [
+      "mass_matrix",
+      "solver_generalized_mass",
+      "declared",
+      "unestablished"
+     ]
+    },
+    "source": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "source_kind": {
+     "enum": [
+      "mass_matrix",
+      "generalized_mass",
+      "declared",
+      null
+     ]
+    },
+    "target": {
+     "type": "string"
+    },
+    "native_modal_mass_kg": {
+     "type": [
+      "array",
+      "null"
+     ],
+     "items": {
+      "type": "number"
+     }
+    },
+    "scale_translation": {
+     "type": "array",
+     "items": {
+      "type": "number"
+     },
+     "minItems": 1
+    },
+    "scale_rotation": {
+     "type": "array",
+     "items": {
+      "type": "number"
+     },
+     "minItems": 1
+    },
+    "checks": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "required": [
+       "name",
+       "pass"
+      ],
+      "properties": {
+       "name": {
+        "type": "string"
+       },
+       "pass": {
+        "type": "boolean"
+       }
+      }
+     }
+    },
+    "not_checkable": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "production_eligible": {
+     "type": "boolean"
+    }
+   }
+  },
+  "sign_convention": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "rule",
+    "signs"
+   ],
+   "properties": {
+    "rule": {
+     "enum": [
+      "as_provided",
+      "largest_component_positive"
+     ]
+    },
+    "signs": {
+     "type": "array",
+     "items": {
+      "enum": [
+       1.0,
+       -1.0
+      ]
+     },
+     "minItems": 1
+    }
+   }
+  }
+ }
+}

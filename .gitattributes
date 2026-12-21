@@ -1,0 +1,17 @@
+# Store and check out EVERY file byte-exact.
+# Stored inputs and reference files (JSON, CSV, Markdown, Python) are checked by their SHA-256 hashes in the tests and
+# in the example. With core.autocrlf=true (the Windows default) Git would otherwise convert line endings on checkout
+# and a fresh clone would fail its own checksums. Do not remove this rule.
+* -text
+
+# Earlier, narrower rules (kept for the record; implied by the rule above)
+# Frozen M1 modal reference dataset: byte-exact (SHA-256 manifest). Never convert line endings.
+data/processed/modal_reference_v1.0/** -text
+# Human evidence records and raw transcriptions: keep bytes as written
+data/raw/** -text
+
+# Binary data (no diff, no merge)
+*.png binary
+*.npz binary
+*.npy binary
+*.pdf binary

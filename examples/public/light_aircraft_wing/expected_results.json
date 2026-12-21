@@ -1,0 +1,39 @@
+{
+ "schema": "quiver-example-expected-results/1",
+ "example": "light_aircraft_wing",
+ "sweep": "vg_M0p3",
+ "status": "numerical prediction of the stated synthetic model; NOT validated (no experiment exists)",
+ "relative_tolerance": 1e-05,
+ "results": {
+  "baseline": {
+   "outcome": "onset_found",
+   "conclusive": true,
+   "statement": "first instability: flutter at 179.396 m/s (p-k g = 0 onset (refined)); later: divergence at 193.619 m/s",
+   "first_instability_kind": "flutter",
+   "onset_V_m_s": 179.395782679253,
+   "onset_f_hz": 15.829290158966279,
+   "onset_k": 0.36036486037701637,
+   "onset_branch": 1,
+   "divergence_V_m_s": 193.6185375290838,
+   "V_range_m_s": [
+    74.10493356117485,
+    250.10493356117485
+   ]
+  },
+  "r2": {
+   "outcome": "onset_found",
+   "conclusive": true,
+   "statement": "first instability: flutter at 181.752 m/s (p-k g = 0 onset (refined)); later: divergence at 194.619 m/s",
+   "first_instability_kind": "flutter",
+   "onset_V_m_s": 181.75217363390237,
+   "onset_f_hz": 15.48166690785935,
+   "onset_k": 0.3478814974577981,
+   "onset_branch": 1,
+   "divergence_V_m_s": 194.61874546100623,
+   "V_range_m_s": [
+    74.10493356117485,
+    250.10493356117485
+   ]
+  }
+ }
+}

@@ -1,0 +1,20 @@
+Quiver
+Copyright 2026 Szymon Betliński
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+It includes third-party material that is distributed under its own terms, listed in THIRD_PARTY_NOTICES.md with
+the licence texts in the LICENSES/ folder:
+
+* colour tables in gui/web/data/palettes.json taken from Matplotlib 3.11.2: tables under the Matplotlib licence,
+  ColorBrewer tables (Copyright (c) 2002 Cynthia Brewer, Mark Harrower, and The Pennsylvania State University,
+  Apache-style licence), CC0 tables (viridis, plasma, inferno, magma), "turbo" (Copyright 2019 Google LLC,
+  Apache License 2.0) and "berlin" (Copyright (c) 2020 Fabio Crameri, MIT License);
+* reference numbers derived from DLR PanelAero test data (data/external_reference/): Copyright (c) 2020-2022,
+  Deutsches Zentrum für Luft- und Raumfahrt e.V., BSD 3-Clause License;
+* typical-section case data, and NACA Report 496 Table II as reproduced there, transcribed from
+  NASA/TP-2015-218765 (data/raw/, data/processed/typical_section/): a work of the US Government.
+
+"Quiver" and "BlueLeaf Dynamics" are names of the project and of BlueLeaf Dynamics GmbH. The Apache License does
+not grant permission to use them, or the Quiver logos in gui/web/brand/, except as required for describing the origin
+of the work (section 6). See BRANDING.md.

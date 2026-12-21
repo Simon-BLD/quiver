@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quiver - Computational aeroelasticity</title>
+<meta name="application-name" content="Quiver">
+<meta name="author" content="BlueLeaf Dynamics GmbH">
+<!-- Quiver branding (gui/web/brand/, README.md there): the icons/ PNG and ICO carry the simplified small-size mark -->
+<link rel="icon" href="brand/icons/quiver.ico" sizes="16x16 24x24 32x32 48x48 64x64 128x128 256x256">
+<link rel="icon" type="image/png" sizes="32x32" href="brand/icons/quiver-32.png">
+<link rel="icon" type="image/png" sizes="64x64" href="brand/icons/quiver-64.png">
+<link rel="icon" type="image/png" sizes="256x256" href="brand/icons/quiver-256.png">
+<link rel="apple-touch-icon" href="brand/icons/quiver-256.png">
+<!-- M13.2: product version and (desktop window) saved display settings, filled by the server; inert JSON -->
+<script id="quiver-boot" type="application/json">{}</script>
+<script src="js/settings.js"></script>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<!-- M10.3 icon set: project-authored line icons (24 x 24, stroke = currentColor); no third-party artwork -->
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+  <defs>
+    <symbol id="i-open" viewBox="0 0 24 24"><path d="M3 6.5h6l2 2h10V19H3z"/></symbol>
+    <symbol id="i-save" viewBox="0 0 24 24"><path d="M4 4h13l3 3v13H4z"/><path d="M8 4v5h7V4"/><path d="M7 20v-6h10v6"/></symbol>
+    <symbol id="i-import" viewBox="0 0 24 24"><path d="M12 3v10m-4-4 4 4 4-4"/><path d="M4 15v5h16v-5"/></symbol>
+    <symbol id="i-mesh" viewBox="0 0 24 24"><path d="M3 4l18 1v15L3 19z"/><path d="M3 9.5l18 .7M3 14.5l18 .4M9 4.3v14.9M15 4.7v15"/></symbol>
+    <symbol id="i-coupling" viewBox="0 0 24 24"><circle cx="5.5" cy="12" r="2.5"/><circle cx="18.5" cy="7" r="2.5"/><circle cx="18.5" cy="17" r="2.5"/><path d="M8 11l8-3M8 13l8 3"/></symbol>
+    <symbol id="i-analysis" viewBox="0 0 24 24"><path d="M4 4v16h16"/><path d="M7 16c2.5-.5 4-6 7-6.5s4 3 6 3.5"/><path d="M4 12h16" stroke-dasharray="2 2"/></symbol>
+    <symbol id="i-run" viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></symbol>
+    <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="1"/></symbol>
+    <symbol id="i-results" viewBox="0 0 24 24"><path d="M4 20h16"/><path d="M7 17v-5M12 17V6M17 17v-8"/></symbol>
+    <symbol id="i-fit" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><rect x="8.5" y="8.5" width="7" height="7"/></symbol>
+    <symbol id="i-iso" viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></symbol>
+    <symbol id="i-top" viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 3l8 4.5L12 12 4 7.5z" fill="currentColor" fill-opacity=".3"/></symbol>
+    <symbol id="i-front" viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5L12 12v9l-8-4.5z" fill="currentColor" fill-opacity=".3"/></symbol>
+    <symbol id="i-side" viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M20 7.5L12 12v9l8-4.5z" fill="currentColor" fill-opacity=".3"/></symbol>
+    <symbol id="i-surface" viewBox="0 0 24 24"><path d="M4 6l16-2v14L4 20z" fill="currentColor" fill-opacity=".3"/></symbol>
+    <symbol id="i-wire" viewBox="0 0 24 24"><path d="M4 6l16-2v14L4 20z"/><path d="M4 13l16-1.5M12 5v14M4 6l16 12"/></symbol>
+    <symbol id="i-transparent" viewBox="0 0 24 24"><path d="M3 5h11v11H3z"/><path d="M10 8h11v11H10z" stroke-dasharray="2.2 1.8"/></symbol>
+    <symbol id="i-node" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.6" fill="currentColor"/><path d="M12 3v5M12 16v5M3 12h5M16 12h5"/></symbol>
+    <symbol id="i-element" viewBox="0 0 24 24"><path d="M5 6l14-1.5V19L5 18z" fill="currentColor" fill-opacity=".3"/><circle cx="5" cy="6" r="1.4" fill="currentColor"/><circle cx="19" cy="4.5" r="1.4" fill="currentColor"/><circle cx="19" cy="19" r="1.4" fill="currentColor"/><circle cx="5" cy="18" r="1.4" fill="currentColor"/></symbol>
+    <symbol id="i-box" viewBox="0 0 24 24"><rect x="3" y="4" width="15" height="12" stroke-dasharray="3 2"/><path d="M14 12l7 7-3.2.4-1.3 2.6z" fill="currentColor"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 12.5l9 5 9-5"/><path d="M3 16.5l9 5 9-5"/></symbol>
+    <symbol id="i-clip" viewBox="0 0 24 24"><path d="M4 8l8-4 8 4v8l-8 4-8-4z"/><path d="M2 14.5l20-5" stroke-dasharray="3 2"/></symbol>
+    <symbol id="i-clear" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+    <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 1 1 3.4 2.3c-.7.3-1 .8-1 1.6"/><path d="M12 16.6v.4"/></symbol>
+    <symbol id="i-keys" viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2"/><path d="M6 10h1M9.5 10h1M13 10h1M16.5 10h1M7 14h10"/></symbol>
+    <symbol id="i-theme" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></symbol>
+    <symbol id="i-pleft" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="1.5"/><path d="M9 4v16"/></symbol>
+    <symbol id="i-pright" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="1.5"/><path d="M15 4v16"/></symbol>
+    <symbol id="i-pbottom" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="1.5"/><path d="M3 15h18"/></symbol>
+    <symbol id="i-status" viewBox="0 0 24 24"><path d="M12 3.5l9.5 17h-19z"/><path d="M12 10v5M12 17.5v.5"/></symbol>
+    <symbol id="i-mode" viewBox="0 0 24 24"><path d="M3 12c3-7 6-7 9 0s6 7 9 0"/></symbol>
+    <symbol id="i-aemode" viewBox="0 0 24 24"><path d="M3 12c3-7 6-7 9 0s6 7 9 0"/><path d="M3 12c3 4 6 4 9 0s6-4 9 0" stroke-dasharray="2 2"/></symbol>
+    <symbol id="i-geom" viewBox="0 0 24 24"><path d="M3 18L8 5h8l5 13z"/></symbol>
+    <symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+    <symbol id="i-plot" viewBox="0 0 24 24"><path d="M4 4v16h16"/><path d="M6 10c4 0 5 6 8 6s3-9 6-10"/><path d="M6 13h14" stroke-dasharray="2 2"/></symbol>
+    <symbol id="i-locus" viewBox="0 0 24 24"><path d="M12 3v18M3 17h18"/><path d="M5 6c4 1 5 3 5 6M19 5c-4 2-5 4-5 8"/></symbol>
+    <symbol id="i-table" viewBox="0 0 24 24"><path d="M3 5h18v14H3zM3 10h18M3 14.5h18M10 5v14"/></symbol>
+    <symbol id="i-split" viewBox="0 0 24 24"><path d="M3 5h18v14H3zM12 5v14"/></symbol>
+    <symbol id="i-palette" viewBox="0 0 24 24"><path d="M5 3h5v18H5zM5 7.5h5M5 12h5M5 16.5h5"/><path d="M13 6h3M13 12h6M13 18h4"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M9 3h6l-1 6 4 4H6l4-4zM12 13v8"/></symbol>
+    <symbol id="i-tune" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol>
+    <symbol id="i-cam" viewBox="0 0 24 24"><path d="M3 7h12v10H3zM15 11l6-3v8l-6-3"/></symbol>
+    <symbol id="i-case" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 12l4-4"/></symbol>
+    <symbol id="i-model" viewBox="0 0 24 24"><path d="M3 17L14 6h7l-6 11z"/></symbol>
+    <symbol id="i-gaf" viewBox="0 0 24 24"><path d="M6 4H4v16h2M18 4h2v16h-2"/><path d="M8.5 9h.01M12 9h.01M15.5 9h.01M8.5 15h.01M12 15h.01M15.5 15h.01"/></symbol>
+    <symbol id="i-press" viewBox="0 0 24 24"><path d="M3 18h18"/><path d="M6 5v9M11 7v7M16 9v5M4.5 12L6 14l1.5-2M9.500 12l1.5 2 1.5-2M14.5 12l1.5 2 1.5-2"/></symbol>
+  </defs>
+</svg>
+
+<header class="topbar">
+  <div class="brand" title="Quiver - Computational aeroelasticity, by BlueLeaf Dynamics">
+    <!-- theme-aware wordmark: -light = navy artwork for the light theme, -dark = light artwork for the dark theme (CSS on :root[data-theme]); PNG fallback -->
+    <img class="brand-mark brand-on-light" src="brand/wordmark-light.svg" alt="Quiver" width="80" height="34" onerror="this.onerror=null;this.src='brand/wordmark-light.png'">
+    <img class="brand-mark brand-on-dark" src="brand/wordmark-dark.svg" alt="Quiver" width="80" height="34" onerror="this.onerror=null;this.src='brand/wordmark-dark.png'">
+  </div>
+  <!-- M14.1: the menus are filled by js/shell.js from one table of commands -->
+  <nav id="menubar" class="menubar" role="menubar" aria-label="Main menu"></nav>
+  <span class="grow"></span>
+  <div class="seg small" id="workspace" role="tablist" aria-label="Workspace">
+    <button data-w="results" class="on" title="Results workspace: flutter results, modes, GAF, comparison">Results</button><button data-w="prep" title="FEM &amp; Preprocessor workspace: FE model, interface, stations, DLM mesh, coupling, analysis, execution">FEM &amp; Preprocessor</button>
+  </div>
+  <button id="btn-keys" class="ib" title="Keyboard Shortcuts (?)"><svg class="ic"><use href="#i-keys"/></svg></button>
+  <button id="btn-theme" class="ib" title="Light / Dark Theme"><svg class="ic"><use href="#i-theme"/></svg></button>
+</header>
+<div id="server-banner" class="server-banner" role="alert" hidden></div>
+
+<!-- ============================================================================ Results workspace -->
+<main class="layout res" id="ws-results">
+  <aside class="sidebar" aria-label="Project explorer">
+    <div class="side-head"><h2>Explorer</h2><span class="grow"></span><button class="ib sm" data-cmd="explorer" title="Hide Explorer (E)"><svg class="ic"><use href="#i-close"/></svg></button></div>
+    <div id="tree" class="tree" role="tree" aria-label="Stored cases"></div>
+  </aside>
+  <div class="left-resize" data-var="--side" title="drag to resize the explorer" role="separator" aria-orientation="vertical"></div>
+
+  <section class="workhead">
+    <div class="strip"><span id="strip-case" class="strip-case"></span><label class="ctl" title="Mach case of this model">Mach <select id="sweep-sel"></select></label>
+      <div id="classbar" class="classbar" role="status" aria-label="Status of the shown result"></div></div>
+    <div class="tabrow">
+    <button class="ib" data-panel="left" data-ws="ws-results" title="Explorer (E)"><svg class="ic"><use href="#i-pleft"/></svg></button>
+    <nav class="tabs" id="tabs" role="tablist" aria-label="Views of the result">
+      <button data-t="view3d" role="tab" title="3-D View (V): geometry, structural and aeroelastic modes, fields"><svg class="ic"><use href="#i-geom"/></svg><span class="tt">3-D View</span></button>
+      <button class="on" data-t="results" role="tab" title="Flutter Plots (G): damping and frequency along the velocity (V-g, V-f)"><svg class="ic"><use href="#i-plot"/></svg><span class="tt">Flutter Plots</span></button>
+      <button data-t="rl" role="tab" title="Root Locus (Shift+G): stored p-k eigenvalues in the complex plane"><svg class="ic"><use href="#i-locus"/></svg><span class="tt">Root Locus</span></button>
+      <button data-t="tables" role="tab" title="Results Tables: flutter points, references and signed errors"><svg class="ic"><use href="#i-table"/></svg><span class="tt">Results Tables</span></button>
+      <span class="tsep"></span>
+      <button class="sec" data-t="mode" role="tab" title="Modal Participation of the selected point"><svg class="ic"><use href="#i-aemode"/></svg><span class="tt">Participation</span></button>
+      <button class="sec" data-t="diag" role="tab" title="Diagnostics: participation along V, branch pairs, aerodynamic work"><svg class="ic"><use href="#i-analysis"/></svg><span class="tt">Diagnostics</span></button>
+      <button class="sec" data-t="gaf" role="tab" title="Generalised Aerodynamic Forces Q_ij(k)"><svg class="ic"><use href="#i-gaf"/></svg><span class="tt">GAF</span></button>
+      <button class="sec" data-t="compare" role="tab" title="Compare Mach Numbers and Models; pinned views"><svg class="ic"><use href="#i-results"/></svg><span class="tt">Compare</span></button>
+      <button class="sec" data-t="fields" role="tab" title="Fields and Export: availability, gates, files"><svg class="ic"><use href="#i-press"/></svg><span class="tt">Fields &amp; Export</span></button>
+      <button class="sec" data-t="coupling" role="tab" title="Coupling Check: quality, warnings, capability"><svg class="ic"><use href="#i-coupling"/></svg><span class="tt">Coupling</span></button>
+      <button class="sec" data-t="prov" role="tab" title="Provenance: files, checksums, scope, convergence"><svg class="ic"><use href="#i-status"/></svg><span class="tt">Provenance</span></button>
+      <button class="sec" data-t="run" role="tab" title="Plan and Run the Stored Case"><svg class="ic"><use href="#i-run"/></svg><span class="tt">Plan &amp; Run</span></button>
+    </nav>
+    <span class="grow"></span>
+    <button class="ib" id="btn-split" data-panel="right" data-ws="ws-results" title="Split View (X): 3-D view and the selected tab side by side"><svg class="ic"><use href="#i-split"/></svg></button>
+    <button class="ib" id="btn-insp" data-cmd="inspector" title="Inspector (N): selected entity, selected flutter point, model properties"><svg class="ic"><use href="#i-pright"/></svg></button>
+    </div>
+  </section>
+
+  <section class="center">
+    <div class="toolbar" role="toolbar" aria-label="3-D view">
+      <div class="seg small" id="viewmode" role="tablist" aria-label="3-D content">
+        <button data-v="geom" class="on" title="Geometry"><svg class="ic"><use href="#i-geom"/></svg><span class="tl">Geometry</span></button>
+        <button data-v="smode" title="Structural Mode (in vacuo)"><svg class="ic"><use href="#i-mode"/></svg><span class="tl">Structural</span></button>
+        <button data-v="aemode" title="Aeroelastic Mode (p-k eigenvector)"><svg class="ic"><use href="#i-aemode"/></svg><span class="tl">Aeroelastic</span></button>
+      </div>
+      <label class="ctl" title="In-vacuo structural mode of the run (the same for every Mach). Choosing one shows it in the Structural view."><select id="mode-sel" aria-label="Structural mode"></select></label>
+      <div class="sep"></div>
+      <label class="ctl" title="Physical field shown in colour. The colour value never depends on Scale (display magnification)."><span class="tl">Field</span> <select id="pf-field" aria-label="Field shown in colour"><option value="legacy">w, display colour</option></select></label>
+      <label class="ctl" title="Representation of the complex field: instantaneous value at the phase, real / imaginary part, amplitude or phase"><select id="pf-rep" aria-label="Representation of the field"></select></label>
+      <button class="ib" data-pop="cmap-pop" title="Colour Scale (C): palette, range, bands. A click on the legend opens it as well"><svg class="ic"><use href="#i-palette"/></svg></button>
+      <div class="sep"></div>
+      <button id="play" class="ib" title="Play / Pause Animation (Space). Phase theta = omega t increases with time (e^{+i omega t})"><svg class="ic"><use href="#i-play"/></svg></button>
+      <label class="ctl" title="Phase of the harmonic motion"><input id="phase" type="range" min="0" max="360" step="1" value="0" aria-label="Phase in degrees"><span id="phase-val" class="num">0&deg;</span></label>
+      <button class="ib" data-pop="anim-pop" title="Animation Settings: display scale, speed"><svg class="ic"><use href="#i-tune"/></svg></button>
+      <div class="sep"></div>
+      <div class="seg small" id="camera" aria-label="Camera">
+        <button data-c="fit" title="Fit Model to View (F)"><svg class="ic"><use href="#i-fit"/></svg></button><button data-c="iso" title="Isometric View (1)"><svg class="ic"><use href="#i-iso"/></svg></button>
+      </div>
+      <button class="ib" data-pop="view-pop" title="Camera and Display: standard views, projection, orbit, style, renderer"><svg class="ic"><use href="#i-cam"/></svg></button>
+      <button class="ib" data-pop="layers-pop" title="Layers and Representation (L)"><svg class="ic"><use href="#i-layers"/></svg></button>
+      <button class="ib fe-only" data-pop="fe-clip-pop" title="Clipping / Section (full FE mesh)"><svg class="ic"><use href="#i-clip"/></svg></button>
+      <div class="seg small fe-only" id="fe-pick" aria-label="Pick (full FE mesh)">
+        <button data-v="node" class="on" title="Pick FE Nodes (deck node ids)"><svg class="ic"><use href="#i-node"/></svg></button><button data-v="element" title="Pick FE Elements (faces), else DLM panels"><svg class="ic"><use href="#i-element"/></svg></button><button data-v="panel" title="Pick DLM Panels">DLM</button><button data-v="point" title="Pick Interface Points (turns their layer on)">IP</button>
+      </div>
+      <button class="ib" id="pin-view" title="Pin View: keeps an image of this view with its labels for the Compare tab"><svg class="ic"><use href="#i-pin"/></svg></button>
+    </div>
+    <div class="pop" id="anim-pop" hidden>
+      <h4>Animation</h4>
+      <div class="row"><label class="ctl" title="display scale (does not change data)">Scale <input id="scale" type="range" min="0" max="3" step="0.05" value="1"></label></div>
+      <div class="row"><label class="ctl" title="Animation speed: cycles of the phase per second (display only)">Speed <select id="anim-speed" aria-label="Animation speed"><option value="0.15">0.15 cyc/s</option><option value="0.3">0.3 cyc/s</option><option value="0.6" selected>0.6 cyc/s</option><option value="1.2">1.2 cyc/s</option></select></label></div>
+      <div class="muted small">Scale and speed are display choices. They change no result and no colour value.</div>
+    </div>
+    <div class="pop" id="view-pop" hidden>
+      <h4>View</h4>
+      <div class="row wrap" id="view-std" role="group" aria-label="Standard views">
+        <button class="btn small" data-c="iso" title="Isometric (1)">Iso</button><button class="btn small" data-c="top" title="Top, from +z (2)">Top</button><button class="btn small" data-c="bottom" title="Bottom, from -z (7)">Bottom</button>
+        <button class="btn small" data-c="front" title="Front, from upstream -x (3)">Front</button><button class="btn small" data-c="back" title="Back, from downstream +x (5)">Back</button>
+        <button class="btn small" data-c="left" title="Root side, from -y (4)">Left (root)</button><button class="btn small" data-c="right" title="Tip side, from +y (6)">Right (tip)</button>
+      </div>
+      <div class="row wrap">
+        <button class="btn small" id="cam-persp" data-c="persp" aria-pressed="false" title="Perspective / orthographic projection (P)">Perspective</button>
+        <button class="btn small" data-c="orbit" title="Rotate about the selected entity (O)">Orbit about selection</button>
+        <button class="btn small" data-c="fit" title="Fit (F)">Fit</button><button class="btn small" data-c="reset" title="Reset: isometric, orthographic, fitted, rotation centre = model centre (R)">Reset view</button>
+      </div>
+      <div class="row wrap fe-only"><span class="ctl">Display style</span>
+        <div class="seg small" id="fe-style" aria-label="Display style (full FE mesh)">
+          <button data-v="surface" class="on" title="Surface"><svg class="ic"><use href="#i-surface"/></svg></button><button data-v="wireframe" title="Wireframe (all quadratic element edges)"><svg class="ic"><use href="#i-wire"/></svg></button><button data-v="transparent" title="Transparent"><svg class="ic"><use href="#i-transparent"/></svg></button>
+        </div></div>
+      <div class="row wrap">
+        <label class="ctl"><input type="checkbox" id="v-axes" checked>axes triad</label>
+        <label class="ctl" title="Scale bar in metres; exact only in the orthographic projection"><input type="checkbox" id="v-ruler">scale bar</label>
+        <label class="ctl" title="Keep the camera when another run is opened (comparisons)"><input type="checkbox" id="v-lockcam">lock camera across runs</label>
+      </div>
+      <div class="row wrap">
+        <label class="ctl" title="What draws the 3-D views. Automatic: WebGL2 when the graphics device passes the start-up check, else Canvas 2D. Values, colours and picking rules are the same.">renderer
+          <select id="renderer-sel"><option value="auto">Automatic</option><option value="webgl2">WebGL2</option><option value="canvas2d">Canvas 2D</option></select></label>
+      </div>
+      <div class="muted small" id="renderer-status" role="status"></div>
+      <div class="muted small">Drag: rotate &middot; right-drag / Shift-drag: pan &middot; wheel: zoom (towards the cursor). Picking uses the displayed geometry (camera, projection, deformation, hidden / clipped elements).</div>
+    </div>
+    <div class="pop" id="fe-clip-pop" hidden>
+      <h4>Clipping (full FE mesh)</h4>
+      <div class="muted small">Keeps the elements whose corner centroid satisfies the condition; for solids the cut exposes the faces of the kept elements (section view). Coordinates [m], display frame.</div>
+      <div class="row"><select id="fe-clip-axis"><option value="none">off</option><option>x</option><option>y</option><option>z</option></select><select id="fe-clip-op"><option value="le">&le;</option><option value="ge">&ge;</option></select><input id="fe-clip-val" class="w5" type="number" step="any" value="0.3"><button id="fe-clip-apply" class="btn small">Apply</button></div>
+    </div>
+    <div class="pop cmap" id="cmap-pop" role="dialog" aria-labelledby="cm-title" hidden>
+      <div class="pop-head"><h4 id="cm-title">Colour scale</h4><button class="ib sm" id="cm-close" title="Close (Esc)"><svg class="ic"><use href="#i-close"/></svg></button></div>
+      <div id="cm-quant" class="cm-quant"></div><span id="cm-key" class="muted small"></span>
+      <fieldset id="cm-form">
+      <div class="row"><label class="ctl">Range <select id="cm-range"><option value="auto">automatic (min..max)</option><option value="symmetric">symmetric &plusmn;max|v|</option><option value="manual">manual min / max</option><option value="phase">phase (-180, 180]</option><option value="locked">locked</option></select></label></div>
+      <div class="row"><label class="ctl">min <input id="cm-min" class="w5" type="number" step="any"></label><label class="ctl">max <input id="cm-max" class="w5" type="number" step="any"></label><span id="cm-unit" class="muted small"></span></div>
+      <div id="cm-err" class="small cm-err" role="alert"></div>
+      <div class="row"><button id="cm-lock" class="btn small" title="Keep the current range for this field and representation across results, phases and cases">Lock current range</button><button id="cm-reset" class="btn small" title="Standard palette and range of this quantity">Reset</button><span id="cm-locked" class="muted small"></span></div>
+      <div class="row"><label class="ctl">Palette <select id="cm-pal"></select></label><label class="ctl"><input type="checkbox" id="cm-rev">reverse</label></div>
+      <canvas id="cm-preview" width="256" height="14" class="cm-preview" aria-label="palette preview"></canvas>
+      <div class="row"><label class="ctl"><input type="checkbox" id="cm-disc">discrete</label><label class="ctl">bands <input id="cm-bands" class="w3" type="number" min="2" max="32" value="10"></label></div>
+      <div class="row"><input id="cm-search" class="w8" type="search" placeholder="search palettes (name, class)" aria-label="Search palettes"><select id="cm-class" aria-label="Palette class"><option value="">all classes</option><option value="sequential">sequential</option><option value="diverging">diverging</option><option value="cyclic">cyclic</option><option value="rainbow">classic rainbows</option></select></div>
+      <div id="cm-swatches" class="cm-swatches" role="listbox" aria-label="Palettes"></div>
+      <details id="cm-more"><summary>Out-of-range and missing values, legend position, presets</summary>
+      <div class="row wrap"><label class="ctl" title="Off: values outside the range take the end colours (clamped). On: they take the explicit colours below and the legend says so"><input type="checkbox" id="cm-oor">out-of-range colours</label>
+        <label class="ctl">above <input id="cm-over" type="color" value="#ff00ff" aria-label="Colour of values above the range"></label><label class="ctl">below <input id="cm-under" type="color" value="#00c8c8" aria-label="Colour of values below the range"></label>
+        <label class="ctl" title="Colour of entities without a value (missing / undefined phase / unavailable)">no value <input id="cm-missing" type="color" value="#808080" aria-label="Colour of missing values"></label><label class="ctl"><input type="checkbox" id="cm-missing-on">use</label></div>
+      <div class="row"><label class="ctl">legend <select id="cm-legend" aria-label="Legend placement"><option value="right">right</option><option value="left">left</option><option value="off">hidden (one-line label)</option></select></label></div>
+      <div class="row"><select id="cm-presets"></select><button id="cm-apply" class="btn small">Apply</button><button id="cm-del" class="btn small">Delete</button></div>
+      <div class="row"><input id="cm-pname" class="w6" placeholder="preset name"><button id="cm-save" class="btn small">Save preset</button></div>
+      <div id="cm-note" class="muted small"></div>
+      </details>
+      </fieldset>
+      <div class="muted small">Display only: values, exports and stored results are never changed.</div>
+    </div>
+    <div class="pop layers" id="layers-pop" hidden>
+      <label class="ctl blockrow" title="Structural representation in the 3-D view: the actual FE mesh (when the run has one) or the interface points with their display triangulation">Representation <select id="repr-sel"><option value="fe">full FE mesh</option><option value="iface">interface + display surface</option></select></label>
+      <div id="layers">
+        <div class="lg fe-only"><h4><i class="sw fem"></i>FEM (full mesh)</h4>
+          <label><input type="checkbox" data-fl="fem" checked>FE mesh</label>
+          <label><input type="checkbox" data-fl="femEdges" checked>element edges</label>
+          <label><input type="checkbox" data-fl="femNodes"><i class="sw corner"></i>nodes</label>
+          <label><input type="checkbox" data-fl="midside" checked><i class="sw mid"></i>midside nodes</label>
+          <label><input type="checkbox" data-fl="constrained" checked><i class="sw constrained"></i>constrained nodes</label>
+          <label><input type="checkbox" data-fl="nodeLabels">node ids</label>
+          <label><input type="checkbox" data-fl="elemLabels">element ids</label>
+          <label><input type="checkbox" data-fl="undeformed" checked>undeformed outline</label>
+          <label title="Interface points of the coupling field, drawn on top (inside a solid)"><input type="checkbox" data-fl="ifacePts"><i class="sw point"></i>interface points</label>
+        </div>
+        <div class="lg fe-only"><h4>Visibility</h4>
+          <label class="ctl" title="Surface opacity of the FE mesh (below 0.9 the surface no longer hides what lies behind it: picks select through)">opacity <input id="fe-opacity" type="range" min="0.15" max="1" step="0.05" value="1" aria-label="FE surface opacity"></label>
+          <div class="row wrap"><button class="btn small" id="vis-isolate" title="Show only the selected element (or DLM panel) (I)">Isolate selection</button><button class="btn small" id="vis-restore" title="Show all hidden elements and panels, clipping off, FE mesh and DLM panels on (Shift+H)">Restore all</button></div>
+        </div>
+        <div class="lg iface-only"><h4><i class="sw struct"></i>Structure (interface)</h4>
+          <label><input type="checkbox" data-l="structure" checked>display surface (not the FE mesh)</label>
+          <label><input type="checkbox" data-l="points" checked><i class="sw point"></i>interface points</label>
+          <label><input type="checkbox" data-l="constrained" checked><i class="sw constrained"></i>constrained points</label>
+          <label><input type="checkbox" data-l="undeformed" checked><i class="sw undeformed"></i>undeformed outline</label>
+        </div>
+        <div class="lg"><h4><i class="sw aero"></i>DLM</h4>
+          <label><input type="checkbox" data-l="aero" checked>panels</label>
+          <label><input type="checkbox" data-l="loads"><i class="sw loads"></i>load points (1/4 c)</label>
+          <label><input type="checkbox" data-l="colloc"><i class="sw colloc"></i>collocation (3/4 c)</label>
+          <label class="fe-only"><input type="checkbox" data-fl="normals">panel normals</label>
+          <label class="fe-only"><input type="checkbox" data-fl="panelIds">panel ids</label>
+        </div>
+        <div class="lg"><h4>Results display</h4>
+          <label><input type="checkbox" id="colorw" checked>colour by displacement w</label>
+        </div>
+      </div>
+    </div>
+    <div class="viewport-wrap">
+      <canvas id="view" class="viewport" aria-label="3-D view: drag to rotate, right-drag or shift-drag to pan, wheel to zoom, click to select"></canvas>
+      <canvas id="view-fe" class="viewport" hidden aria-label="Full FE mesh 3-D view: drag to rotate, right-drag to pan, wheel to zoom, click to pick"></canvas>
+      <button id="legend-hot" class="legend-hot" hidden aria-label="Edit the colour scale" title="Edit Colour Scale (C)"><span>edit</span></button>
+      <div id="viewlabel" class="viewlabel"></div>
+      <div id="modetag" class="modetag"></div>
+    </div>
+    <!-- M13.1: below the canvas, never on it (the note covered the colour legend in the desktop window) -->
+    <div class="viewstatus"><div id="reprtag" class="reprtag"></div><div id="fieldnotes" class="fieldnotes" role="note"></div>
+      <div class="hint">drag: rotate &middot; right-drag: pan &middot; wheel: zoom &middot; click: select</div></div>
+  </section>
+
+  <div class="right-resize" data-var="--right" title="drag to resize the plots" role="separator" aria-orientation="vertical"></div>
+  <section class="right">
+    <div class="tabbody">
+      <div data-p="results" class="pane on">
+        <div class="row">
+          <label class="ctl">Overlay <select id="overlay-sel"><option value="">none</option></select></label>
+          <label class="ctl" title="Display only: the stored p-k damping g = 2 Re p / Im p is unchanged. The damping ratio is computed exactly from the stored eigenvalue, zeta = -Re p / |p| (not -g/2); the g = 0 and zeta = 0 crossings coincide.">Damping <select id="damp-sel"><option value="g">g (stored; g &gt; 0 unstable)</option><option value="zeta">&#950; damping ratio (&#950; &gt; 0 stable)</option></select></label>
+          <label class="ctl">Axis range <select id="grange"><option value="phys">physical window</option><option value="full">full</option></select></label>
+        </div>
+        <div id="res-status" class="status-line"></div>
+        <div id="legend" class="legend"></div>
+        <div class="plots2">
+          <div><div class="plot-h"><b id="vg-title">Damping</b><span class="grow"></span><button class="btn ghost small" data-fig="plot-vg" title="Export Damping as SVG (vector), with case and classification">SVG</button><button class="btn ghost small" data-fig="plot-vg" data-png title="Export Damping as PNG, with case and classification">PNG</button></div><div id="plot-vg" class="plotbox"></div></div>
+          <div><div class="plot-h"><b>Frequency V-f</b><span class="grow"></span><button class="btn ghost small" data-fig="plot-vf" title="Export Frequency V-f as SVG (vector), with case and classification">SVG</button><button class="btn ghost small" data-fig="plot-vf" data-png title="Export Frequency V-f as PNG, with case and classification">PNG</button></div><div id="plot-vf" class="plotbox"></div></div>
+        </div>
+        <div class="xout small muted" role="status"></div>
+        <div id="res-notes" class="notes"></div>
+      </div>
+      <div data-p="rl" class="pane">
+        <div id="post-rl"></div>
+        <div class="xout small muted" role="status"></div>
+      </div>
+      <div data-p="tables" class="pane">
+        <h3>Flutter points of this Mach case (click a row to show its mode shape)</h3>
+        <div id="cand" class="tablebox"></div>
+        <h3>Tables as files</h3>
+        <div class="row wrap"><button class="btn small" data-cmd="x-diagnostics">Diagnostics CSV</button><button class="btn small" data-cmd="x-sweepwork">Sweep work CSV</button><button class="btn small" data-cmd="compare">Compare all results</button></div>
+        <div class="xout small muted" role="status"></div>
+      </div>
+      <div data-p="mode" class="pane">
+        <div id="mode-info" class="kv"></div>
+        <div class="plot-h"><b>Modal participation |x<sub>i</sub>|&sup2; / &Sigma;|x|&sup2;</b><span class="grow"></span><button class="btn ghost small" data-fig="plot-part" title="Export Modal participation as SVG (vector), with case and classification">SVG</button><button class="btn ghost small" data-fig="plot-part" data-png title="Export Modal participation as PNG, with case and classification">PNG</button></div>
+        <div id="plot-part" class="plotbox"></div>
+        <div class="xout small muted" role="status"></div>
+        <div id="mode-notes" class="notes"></div>
+      </div>
+      <div data-p="gaf" class="pane">
+        <div class="row">
+          <label class="ctl">Q<sub>ij</sub> row i <select id="gaf-i"></select></label>
+          <label class="ctl">column j <select id="gaf-j"></select></label>
+        </div>
+        <div class="plots2"><div><div class="plot-h"><b>Magnitude</b><span class="grow"></span><button class="btn ghost small" data-fig="plot-gaf-abs" title="Export Magnitude as SVG (vector), with case and classification">SVG</button><button class="btn ghost small" data-fig="plot-gaf-abs" data-png title="Export Magnitude as PNG, with case and classification">PNG</button></div><div id="plot-gaf-abs" class="plotbox"></div></div><div><div class="plot-h"><b>Phase</b><span class="grow"></span><button class="btn ghost small" data-fig="plot-gaf-ph" title="Export Phase as SVG (vector), with case and classification">SVG</button><button class="btn ghost small" data-fig="plot-gaf-ph" data-png title="Export Phase as PNG, with case and classification">PNG</button></div><div id="plot-gaf-ph" class="plotbox"></div></div></div>
+        <div class="xout small muted" role="status"></div>
+        <div id="gaf-notes" class="notes"></div>
+      </div>
+      <div data-p="compare" class="pane">
+        <h3>Flutter point vs Mach number (AGARD 445.6)</h3>
+        <div id="cmp-legend" class="legend"></div>
+        <div class="plots2"><div id="plot-cmp-v" class="plotbox"></div><div id="plot-cmp-f" class="plotbox"></div></div>
+        <h3>All available results (click a row to open it)</h3>
+        <div id="cmp-table" class="tablebox"></div>
+        <div id="cmp-notes" class="notes"></div>
+        <h3>Pinned 3-D views (side by side)</h3>
+        <div class="muted small">"Pin view" stores an image of the 3-D view with its labels (run, Mach, content, field, colour range, phase, magnification, route). Fields of different runs are never subtracted: R, A and B have different modal bases, flutter points and normalisation points, so a difference field has no documented physical meaning. For a fair visual comparison lock the camera (View), keep the same Scale and lock the colour range (Colours).</div>
+        <div class="row"><button class="btn small" id="pins-clear">Remove all pins</button></div>
+        <div id="pins" class="pins"></div>
+      </div>
+      <div data-p="fields" class="pane"><div id="post-fields"></div></div>
+      <div data-p="diag" class="pane"><div id="post-diag"></div></div>
+      <div data-p="coupling" class="pane"><div id="coupling"></div></div>
+      <div data-p="prov" class="pane"><div id="prov"></div></div>
+      <div data-p="run" class="pane"><div id="run"></div></div>
+    </div>
+  </section>
+
+  <aside class="inspector" id="inspector" aria-label="Inspector">
+    <div class="side-head"><h2>Inspector</h2><span class="grow"></span><button class="ib sm" data-cmd="inspector" title="Close Inspector (N)"><svg class="ic"><use href="#i-close"/></svg></button></div>
+    <section class="panel">
+      <div class="row find" role="search"><input id="find" class="w8" placeholder="node 123 | elem 45 | panel 17 | point P12" aria-label="Select by id: node, element, DLM panel or interface point" title="Select by id: 'node <deck id>', 'elem <deck id>', 'panel <index or key>', 'point <interface id>' (Enter)"><button id="find-go" class="btn small" title="Select the typed entity">Select</button><button id="sel-clear" class="btn small" title="Clear the selection (Esc)">Clear</button></div>
+      <div id="find-msg" class="small muted" aria-live="polite"></div>
+      <div id="selection" class="selection"><div id="insp" aria-live="polite"><span class="muted">Click a node, element, interface point or DLM panel in the 3-D view.</span></div>
+        <div id="sel-point"></div></div>
+    </section>
+    <section class="panel"><div id="model-props"></div></section>
+  </aside>
+
+  <section class="console">
+    <div class="console-head">
+      <button class="ib sm" data-collapse title="Collapse / expand the message console"><svg class="ic"><use href="#i-pbottom"/></svg></button>
+      <h2>Messages</h2>
+      <div class="seg small" aria-label="message filter"><button data-lvl="all">All</button><button data-lvl="warn">Warn + error</button><button data-lvl="error">Errors</button></div>
+      <span class="console-count"></span>
+      <span class="jobstat"></span>
+      <span class="grow"></span>
+      <button id="console-clear" class="btn ghost small">Clear</button>
+    </div>
+    <div id="console" class="console-body" role="log" aria-live="polite"></div>
+  </section>
+</main>
+
+<!-- ============================================================================ FEM & Preprocessor workspace -->
+<main class="layout prep" id="ws-prep" hidden>
+  <div id="p-side-resize" class="side-resize" title="drag to resize the step panel" role="separator" aria-orientation="vertical"></div>
+  <aside class="sidebar steps">
+    <details data-step="structure"><summary>1 &nbsp;Structure</summary>
+      <label class="ctl blk">Model <select id="p-src"></select></label>
+      <label class="ctl">deck length unit <select id="p-deck-unit"><option>m</option><option>mm</option><option>in</option><option>ft</option></select></label>
+      <button id="p-load" class="btn primary">Load</button>
+      <details><summary class="sub">New import specification</summary>
+        <label class="ctl blk">id <input id="p-imp-id" placeholder="my_wing"></label>
+        <label class="ctl blk">deck .inp <select id="p-imp-inp"></select></label>
+        <label class="ctl blk">results .frd <input id="p-imp-frd" placeholder="fem/.../model.frd"></label>
+        <label class="ctl blk">.dat (optional) <input id="p-imp-dat"></label>
+        <label class="ctl">length <select id="p-imp-lu"><option>m</option><option>mm</option><option>in</option><option>ft</option></select></label>
+        <label class="ctl">mass <select id="p-imp-mu"><option>kg</option><option>t</option><option>slug</option><option>lbf*s^2/in</option></select></label>
+        <div class="muted small">Optional frame from three deck nodes (of the loaded deck): origin root LE, x along the root chord, z normal to the plane (proper rotation by construction).</div>
+        <div class="row"><input id="p-fr-le" class="w4" placeholder="root LE"><input id="p-fr-te" class="w4" placeholder="root TE"><input id="p-fr-tip" class="w4" placeholder="tip LE"></div>
+        <div class="row"><button id="p-fr-fromsel" class="btn small">&#8592; 3 selected nodes</button><button id="p-fr-suggest" class="btn small">Suggest frame</button><label class="ctl"><input type="checkbox" id="p-imp-useframe">use frame</label></div>
+        <div id="p-fr-out"></div>
+        <button id="p-imp-create" class="btn">Write import specification (draft)</button>
+      </details>
+    </details>
+    <details data-step="frames"><summary>2 &nbsp;Frames</summary>
+      <div class="muted small">struct &#8594; aero: p<sub>a</sub> = R<sub>z</sub>(&alpha;) p<sub>s</sub> + t. Rotation about z only (the surface normal is kept, as the coupling requires); a reflection cannot be entered.</div>
+      <label class="ctl blk">t [m] (x, y, z) <input data-k="frames.struct_in_aero.origin_m" data-t="vec3"></label>
+      <label class="ctl">&alpha; [deg] <input class="w4" data-k="frames.struct_in_aero.angle_z_deg" data-t="num" type="number" step="any"></label>
+    </details>
+    <details data-step="iface"><summary>3 &nbsp;Interface points</summary>
+      <label class="ctl" data-help="iface">selection <select id="p-if-kind"><option value="none">none</option><option value="point_ids">picked nodes</option><option value="node_set">deck node set</option><option value="plane">plane</option></select></label>
+      <div class="row"><button id="p-if-use" class="btn small">Use selected nodes</button><select id="p-if-nset" title="deck node set"></select></div>
+      <label class="ctl blk">plane point [m, struct] <input id="p-if-pz" data-t="vec3" value="0, 0, 0"></label>
+      <label class="ctl blk">plane normal [struct] <input id="p-if-pn" data-t="vec3" value="0, 0, 1"></label>
+      <details class="adv"><summary class="sub">Advanced: slopes</summary>
+        <label class="ctl">slopes <select data-k="interface.slopes"><option>mesh_surface_gradient</option><option>none</option></select></label>
+        <label class="ctl" data-help="slopesurf">slope surface <select id="p-ss-kind"><option value="none">element faces (shell)</option><option value="plane">plane z = const</option><option value="node_set">deck node set</option></select></label>
+        <label class="ctl blk">slope plane point [m, struct] <input id="p-ss-pz" data-t="vec3" value="0, 0, 0"></label><select id="p-ss-nset" title="node set for the slope faces"></select>
+      </details>
+      <div class="row"><button id="p-if-extract" class="btn">Extract</button><button id="p-if-show" class="btn small">Select extracted</button></div>
+      <div id="p-if-info" class="small"></div>
+    </details>
+    <details data-step="stations"><summary>4 &nbsp;Stations (LE / TE)</summary>
+      <div class="muted small">Pick ONE node, then "&#8592; sel" on the LE or TE cell. <span data-help="refmode">Reference:</span> <select id="p-ref-mode"><option value="auto">auto (shell: node; solid: column)</option><option value="node">single node</option><option value="column">through-thickness column (centroid)</option></select> column normal [struct] <input id="p-col-normal" data-t="vec3" class="w5" value="0, 0, 1"></div>
+      <div id="p-stations"></div>
+      <div class="row"><button id="p-st-add" class="btn small">+ station</button><label class="ctl">xyz frame <select id="p-xyz-frame"><option>aero</option><option>struct</option><option>deck</option></select></label></div>
+      <div id="p-segments"></div>
+    </details>
+    <details data-step="mesh"><summary>5 &nbsp;DLM mesh</summary>
+      <label class="ctl">chordwise n <input class="w3" type="number" min="1" data-k="aerodynamics.chordwise.n" data-t="int"></label>
+      <label class="ctl">spacing <select data-k="aerodynamics.chordwise.spacing"><option>uniform</option><option>cosine</option></select></label>
+      <label class="ctl" data-help="bref">b<sub>ref</sub> [m] <input class="w5" type="number" step="any" data-k="aerodynamics.b_ref_m" data-t="num"></label>
+      <label class="ctl blk">k values <input data-k="aerodynamics.k_values" data-t="nums"></label>
+      <details class="adv"><summary class="sub">Advanced: surface, symmetry, kernel</summary>
+        <label class="ctl">reference surface <select data-k="aerodynamics.reference_surface.definition"><option>shell_midsurface</option><option>mean_surface</option><option>planform</option><option>user</option></select></label>
+        <label class="ctl">symmetry <select data-k="aerodynamics.symmetry"><option>symmetric</option><option>antisymmetric</option><option>none</option></select></label>
+        <label class="ctl">kernel <select data-k="aerodynamics.kernel"><option>quartic</option><option>parabolic</option></select></label>
+        <label class="ctl">surface id <input class="w5" data-k="aerodynamics.surface_id"></label>
+      </details>
+      <div class="row"><button id="p-build-mesh" class="btn primary">Build mesh</button></div>
+    </details>
+    <details data-step="coupling"><summary>6 &nbsp;Coupling</summary>
+      <label class="ctl">method <select data-k="coupling.method"><option value="ips_r">IPS-R (slope-augmented)</option><option value="ips">IPS</option></select></label>
+      <label class="ctl">modes <input class="w6" data-k="coupling.modes" data-t="ints" placeholder="all"></label>
+      <details class="adv"><summary class="sub">Advanced: IPS-R edge augmentation, normal offset</summary>
+        <label class="ctl"><input type="checkbox" data-k="coupling.augmentation.edges.leading_edge" data-t="bool">LE</label>
+        <label class="ctl"><input type="checkbox" data-k="coupling.augmentation.edges.trailing_edge" data-t="bool">TE</label>
+        <label class="ctl"><input type="checkbox" data-k="coupling.augmentation.edges.tip" data-t="bool">tip</label>
+        <label class="ctl"><input type="checkbox" data-k="coupling.augmentation.edges.root" data-t="bool">root</label>
+        <label class="ctl"><input type="checkbox" data-k="coupling.augmentation.augment_constrained" data-t="bool">augment constrained</label>
+        <label class="ctl" data-help="aug">&delta; [-] <input class="w4" type="number" step="any" data-k="coupling.augmentation.delta_fraction" data-t="num"></label>
+        <label class="ctl" data-help="aug">spacing [-] <input class="w4" type="number" step="any" data-k="coupling.augmentation.spacing_fraction" data-t="num"></label>
+        <label class="ctl" data-help="noff">normal offset [m] <input class="w4" type="number" step="any" data-k="coupling.normal_offset_m" data-t="num" placeholder="none"></label>
+      </details>
+      <div class="row"><button id="p-build-cpl" class="btn primary">Build coupling</button></div>
+    </details>
+    <details data-step="analysis"><summary>7 &nbsp;Analysis (case / plan)</summary>
+      <label class="ctl"><input type="checkbox" id="p-an-on">define flight states and sweeps</label>
+      <div id="p-analysis" hidden>
+        <div id="p-states"></div><div id="p-sweeps"></div>
+        <label class="ctl" data-help="g">damping g [-] <input class="w4" type="number" step="any" id="p-an-g"></label>
+        <label class="ctl" data-help="ack"><input type="checkbox" id="p-ack-geom">acknowledge unverified DLM geometry</label>
+        <label class="ctl" data-help="cache"><input type="checkbox" id="p-legacy">reuse verified AGARD Q<sub>ss</sub> caches</label>
+      </div>
+      <div class="row"><button id="p-validate" class="btn primary">Validate &amp; plan</button></div>
+    </details>
+    <details data-step="project"><summary>8 &nbsp;Project</summary>
+      <label class="ctl blk">id <input data-k="id"></label>
+      <label class="ctl blk">title <input data-k="title"></label>
+      <label class="ctl blk">description <input data-k="description"></label>
+      <div class="row"><button id="p-new" class="btn small">New</button><button id="p-save" class="btn small primary">Save</button><button id="p-saveas" class="btn small">Save as</button></div>
+      <div class="row"><select id="p-open-list"></select><button id="p-open" class="btn small">Open</button></div>
+      <div id="p-prj-status" class="small"></div><div id="p-dirty" class="small warn"></div>
+    </details>
+    <details data-step="exec"><summary>9 &nbsp;Execute (authorised)</summary>
+      <div class="muted small">Runs the SAVED project with the flutter driver. Nothing is computed before you review the plan and authorise it; editing the project invalidates the authorisation.</div>
+      <label class="ctl" data-help="budget">wall-clock budget [s] <input id="p-ex-budget" class="w4" type="number" min="30" max="1800" step="10" value="300"></label>
+      <div class="row"><button id="p-ex-plan" class="btn primary">Show execution plan</button></div>
+      <div id="p-ex-side" class="small"></div>
+    </details>
+  </aside>
+
+  <section class="center">
+    <nav class="crumbs" id="p-crumbs" aria-label="Preprocessor workflow">
+      <button data-step="structure" title="1 Structure: FE model import / load">1 Structure</button><button data-step="frames" title="2 Frames: struct to aero transform">2 Frames</button><button data-step="iface" title="3 Interface points">3 Interface</button><button data-step="stations" title="4 LE / TE stations">4 Stations</button><button data-step="mesh" title="5 DLM mesh">5 DLM mesh</button><button data-step="coupling" title="6 Coupling">6 Coupling</button><button data-step="analysis" title="7 Analysis: flight states, sweeps, plan">7 Analysis</button><button data-step="project" title="8 Project: save / open">8 Project</button><button data-step="exec" title="9 Execute (authorised)">9 Execute</button>
+    </nav>
+    <div id="p-classbar" class="classbar"></div>
+    <div class="toolbar" role="toolbar" aria-label="Preprocessor view">
+      <button class="ib" data-panel="left" data-ws="ws-prep" title="Steps 1-9 (E)"><svg class="ic"><use href="#i-pleft"/></svg></button>
+      <button class="ib" id="tb-save" title="Save Project (Ctrl+S)"><svg class="ic"><use href="#i-save"/></svg></button>
+      <div class="sep"></div>
+      <div class="seg small" id="p-tool" title="pick tool"><button data-v="node" class="on" title="Node pick"><svg class="ic"><use href="#i-node"/></svg><span class="tl">Node</span></button><button data-v="element" title="Element / DLM panel pick"><svg class="ic"><use href="#i-element"/></svg><span class="tl">Element</span></button><button data-v="box" title="Box selection (drag a rectangle)"><svg class="ic"><use href="#i-box"/></svg><span class="tl">Box</span></button></div>
+      <div class="seg small" id="p-op" title="selection operation (Shift: extend, Ctrl: remove)"><button data-v="replace" class="on">Replace</button><button data-v="extend">Extend</button><button data-v="remove">Remove</button></div>
+      <button id="p-clear" class="ib" title="Clear the selection (Esc)"><svg class="ic"><use href="#i-clear"/></svg></button>
+      <input id="p-ids" class="w6" placeholder="ids: 1-5, 161" title="deck node ids (lists and ranges); Enter selects with the current operation"><select id="p-ids-kind"><option value="nodes">nodes</option><option value="elements">elements</option></select>
+      <span id="p-selcount" class="muted small"></span>
+      <div class="sep"></div>
+      <div class="seg small" id="p-style"><button data-v="surface" class="on" title="Surface"><svg class="ic"><use href="#i-surface"/></svg></button><button data-v="wireframe" title="Wireframe"><svg class="ic"><use href="#i-wire"/></svg></button><button data-v="transparent" title="Transparent"><svg class="ic"><use href="#i-transparent"/></svg></button></div>
+      <button class="ib" data-pop="p-clip-pop" title="Clipping / Section"><svg class="ic"><use href="#i-clip"/></svg></button>
+      <div class="seg small" id="p-camera"><button data-c="iso" title="Isometric View (1)"><svg class="ic"><use href="#i-iso"/></svg></button><button data-c="top" title="Top View (2)"><svg class="ic"><use href="#i-top"/></svg></button><button data-c="front" title="Front View, along x (3)"><svg class="ic"><use href="#i-front"/></svg></button><button data-c="side" title="Root / Side View, along y (4)"><svg class="ic"><use href="#i-side"/></svg></button><button data-c="fit" title="Fit Model to View (F)"><svg class="ic"><use href="#i-fit"/></svg></button></div>
+      <button class="ib" data-pop="p-layers-pop" title="Layers (L): FE mesh, DLM panels, stations, coupling"><svg class="ic"><use href="#i-layers"/></svg></button>
+      <div class="sep"></div>
+      <label class="ctl" title="FE mode shown"><select id="p-mode" aria-label="FE mode"></select></label>
+      <button id="p-play" class="ib" title="Play / Pause Animation (Space)"><svg class="ic"><use href="#i-play"/></svg></button>
+      <label class="ctl" title="Phase of the harmonic motion"><input id="p-phase" aria-label="Phase in degrees" type="range" min="0" max="360" step="1" value="0"><span id="p-phase-val" class="num">0&deg;</span></label>
+      <button class="ib" data-pop="p-anim-pop" title="Animation Settings: display scale"><svg class="ic"><use href="#i-tune"/></svg></button>
+      <span class="grow"></span>
+      <button class="ib" data-panel="right" data-ws="ws-prep" title="Properties (N)"><svg class="ic"><use href="#i-pright"/></svg></button>
+    </div>
+    <div class="pop" id="p-anim-pop" hidden>
+      <h4>Animation</h4>
+      <div class="row"><label class="ctl" title="display scale (does not change data)">Scale <input id="p-scale" type="range" min="0" max="3" step="0.05" value="1"></label></div>
+    </div>
+    <div class="pop" id="p-clip-pop" hidden>
+      <h4>Clipping</h4>
+      <div class="muted small">Keeps the elements whose corner centroid satisfies the condition (solids: section view with the exposed faces).</div>
+      <div class="row"><select id="p-clip-axis"><option value="none">off</option><option>x</option><option>y</option><option>z</option></select><select id="p-clip-op"><option value="le">&le;</option><option value="ge">&ge;</option></select><input id="p-clip-val" class="w4" type="number" step="any" value="0.3"><button id="p-clip-apply" class="btn small">Apply</button></div>
+    </div>
+    <div class="pop layers" id="p-layers-pop" hidden>
+      <div id="p-layers">
+        <div class="lg"><h4><i class="sw fem"></i>FEM</h4>
+          <label><input type="checkbox" data-l="fem" checked>mesh</label>
+          <label><input type="checkbox" data-l="femEdges" checked>element edges</label>
+          <label><input type="checkbox" data-l="femNodes"><i class="sw corner"></i>nodes</label>
+          <label><input type="checkbox" data-l="midside" checked><i class="sw mid"></i>midside nodes</label>
+          <label><input type="checkbox" data-l="interior">interior nodes</label>
+          <label><input type="checkbox" data-l="constrained" checked><i class="sw constrained"></i>constrained</label>
+          <label><input type="checkbox" data-l="nodeLabels">node ids</label>
+          <label><input type="checkbox" data-l="elemLabels">element ids</label>
+          <label><input type="checkbox" data-l="undeformed" checked>undeformed outline</label>
+        </div>
+        <div class="lg"><h4><i class="sw aero"></i>DLM</h4>
+          <label><input type="checkbox" data-l="aero" checked>panels</label>
+          <label><input type="checkbox" data-l="loads"><i class="sw loads"></i>load points (1/4 c)</label>
+          <label><input type="checkbox" data-l="colloc"><i class="sw colloc"></i>collocation (3/4 c)</label>
+          <label><input type="checkbox" data-l="normals">panel normals</label>
+          <label><input type="checkbox" data-l="panelIds">panel ids</label>
+          <label><input type="checkbox" data-l="refPlane">reference plane</label>
+        </div>
+        <div class="lg"><h4><i class="sw le"></i>Stations</h4>
+          <label><input type="checkbox" data-l="lete" checked><i class="sw le"></i>LE <i class="sw te"></i>TE</label>
+          <label><input type="checkbox" data-l="stations" checked>station boundaries</label>
+          <label><input type="checkbox" data-l="chordVec" checked>chord vectors</label>
+          <label><input type="checkbox" data-l="spanDir" checked>span directions</label>
+        </div>
+        <div class="lg"><h4><i class="sw point"></i>Coupling</h4>
+          <label><input type="checkbox" data-l="iface" checked><i class="sw point"></i>interface points</label>
+          <label><input type="checkbox" data-l="virtual"><i class="sw virtual"></i>virtual (IPS-R) points</label>
+          <label><input type="checkbox" id="p-aerodisp" checked>coupled DLM displacement</label>
+          <label><input type="checkbox" id="p-colorw" checked>colour by w</label>
+        </div>
+      </div>
+    </div>
+    <div class="viewport-wrap">
+      <canvas id="pview" class="viewport" aria-label="FEM and DLM 3-D view: drag to rotate, right-drag to pan, wheel to zoom, click to pick"></canvas>
+      <div id="p-viewlabel" class="viewlabel"></div>
+      <div id="p-modetag" class="modetag"></div>
+      <div class="hint">drag: rotate &middot; right-drag: pan &middot; wheel: zoom &middot; click: pick (Shift extend, Ctrl remove) &middot; Box tool: drag a rectangle &middot; ? shortcuts</div>
+    </div>
+  </section>
+
+  <div class="right-resize" data-var="--prep-right" title="drag to resize the properties panel" role="separator" aria-orientation="vertical"></div>
+  <section class="right">
+    <nav class="tabs" id="p-tabs" role="tablist">
+      <button data-t="sel" class="on">Selection</button><button data-t="model">Model</button><button data-t="mesh">Mesh</button>
+      <button data-t="coupling">Coupling</button><button data-t="case">Case &amp; plan</button><button data-t="project">Project</button><button data-t="exec">Execute</button>
+    </nav>
+    <div class="tabbody">
+      <div data-p="sel" class="pane on"><div id="p-selection" class="selection"></div></div>
+      <div data-p="model" class="pane"><div id="p-model" class="kv"></div></div>
+      <div data-p="mesh" class="pane"><div id="p-problems"></div><div id="p-mesh" class="kv"></div></div>
+      <div data-p="coupling" class="pane"><div id="p-coupling" class="kv"></div></div>
+      <div data-p="case" class="pane"><div id="p-case" class="kv"></div></div>
+      <div data-p="exec" class="pane"><div id="p-exec" class="kv"></div><div id="p-job" class="kv"></div></div>
+      <div data-p="project" class="pane"><div id="p-repro" class="kv"></div><h3>Recipe (aerocase-gui-project/1)</h3><pre id="p-recipe" class="plan"></pre></div>
+    </div>
+  </section>
+
+  <section class="console">
+    <div class="console-head">
+      <button class="ib sm" data-collapse title="Collapse / expand the message console"><svg class="ic"><use href="#i-pbottom"/></svg></button>
+      <h2>Preprocessor log</h2>
+      <div class="seg small" aria-label="message filter"><button data-lvl="all">All</button><button data-lvl="warn">Warn + error</button><button data-lvl="error">Errors</button></div>
+      <span class="console-count"></span>
+      <span class="jobstat"></span>
+      <span class="grow"></span>
+      <button class="btn ghost small" data-clear="pconsole">Clear</button>
+    </div>
+    <div id="pconsole" class="console-body" role="log" aria-live="polite"></div>
+  </section>
+</main>
+
+<!-- M14.1: one status bar for both workspaces; messages open from here -->
+<footer class="statusbar" aria-label="Status">
+  <button id="sb-msg" class="sb-b" data-cmd="messages" title="Messages: show / hide the message panel"><svg class="ic"><use href="#i-pbottom"/></svg>Messages <span id="sb-count" class="console-count"></span></button>
+  <span id="sb-err" class="sb-err" role="alert"></span>
+  <span id="p-busy" class="busy-label" role="status"></span>
+  <span id="sb-job" class="jobstat"></span>
+  <span id="sb-hint" class="sb-hint"></span>
+  <span class="grow"></span>
+  <button id="sb-sel" class="sb-b" data-cmd="inspector" title="Selected entity: opens the inspector (N)"></button>
+  <span id="sb-dirty" class="warn"></span>
+  <button id="btn-status" class="sb-b sb-ver" title="Status &amp; Limitations: verification status, deviations and open issues"><span id="baseline" class="baseline"></span></button>
+  <button id="sb-render" class="sb-b" title="Renderer of the 3-D view"></button>
+  <span id="app-version" class="muted">version unknown</span>
+</footer>
+
+<!-- M14.1: start page (File > Start Page); the stored case is loaded behind it -->
+<section id="start" class="start" aria-label="Start page" hidden>
+  <div class="start-card">
+    <div class="start-head"><div><h1>Start</h1><div class="muted">Linear DLM / p-k flutter analysis. All curves are computed predictions, not measurements.</div></div>
+      <button id="start-close" class="btn primary">Continue</button></div>
+    <div class="start-cols">
+      <section><h2>Recent analyses</h2><div id="start-recent" class="tree"></div>
+        <h2>Project</h2>
+        <div class="start-list"><button class="btn" data-cmd="new"><svg class="ic"><use href="#i-mesh"/></svg>New Project</button><button class="btn" data-cmd="open"><svg class="ic"><use href="#i-open"/></svg>Open Project</button><button class="btn" data-cmd="import"><svg class="ic"><use href="#i-import"/></svg>Import FE Model</button></div></section>
+      <section id="start-ex"><h2>Examples</h2><div id="examples" class="tree examples"><span class="muted small">loading ...</span></div></section>
+      <section><h2>Documentation</h2>
+        <div class="start-list"><button class="btn" data-cmd="guide"><svg class="ic"><use href="#i-table"/></svg>User Guide</button><button class="btn" data-cmd="keys"><svg class="ic"><use href="#i-keys"/></svg>Keyboard Shortcuts</button><button class="btn" data-cmd="status"><svg class="ic"><use href="#i-status"/></svg>Status &amp; Limitations</button></div></section>
+    </div>
+    <label class="ctl"><input type="checkbox" id="start-skip"> Open the last analysis directly at the next start</label>
+  </div>
+</section>
+
+<div id="modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" hidden>
+  <div class="modal-card">
+    <div class="modal-head"><h2 id="modal-title">Verification status and limitations</h2><button id="modal-close" class="btn ghost">Close</button></div>
+    <div id="modal-body"></div>
+  </div>
+</div>
+<div id="ask" class="modal" role="alertdialog" aria-modal="true" aria-labelledby="ask-title" aria-describedby="ask-text" hidden>
+  <div class="modal-card">
+    <h2 id="ask-title"></h2><p id="ask-text"></p>
+    <label id="ask-field" hidden><span id="ask-label"></span> <input id="ask-input" type="text" autocomplete="off" spellcheck="false"></label>
+    <div id="ask-buttons"></div>
+  </div>
+</div>
+
+<script src="js/errors.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/shell.js"></script>
+<script src="js/ask.js"></script>
+<script src="js/plots.js"></script>
+<script src="js/damping.js"></script>
+<script src="js/gl_renderer.js"></script>
+<script src="js/gl_scene.js"></script>
+<script src="js/render.js"></script>
+<script src="js/diagnostics.js"></script>
+<script src="js/view3d.js"></script>
+<script src="js/scene3d.js"></script>
+<script src="js/colormap.js"></script>
+<script src="js/post.js"></script>
+<script src="js/legend_edit.js"></script>
+<script src="js/inspect.js"></script>
+<script src="js/explorer.js"></script>
+<script src="js/app.js"></script>
+<script src="js/prep.js"></script>
+<script>window.GUI.ui.init(); window.GUI.shell.init();</script>
+</body>
+</html>

@@ -1,0 +1,219 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "aeroelastic-case/1.1",
+ "title": "Generic linear aeroelastic case definition, version 1.1 (M9.2: adds the generic modal interface field format)",
+ "description": "Configuration only. Structural modal model -> aerodynamic geometry -> coupling -> GAF -> p-k flutter -> post-processing. Describing a feature in this schema does NOT mean that the numerical pipeline implements it: see the capability level reported by tools/aerocase (docs/case_schema.md §7). Validated by tools/aerocase/schema.py, which interprets a documented subset of JSON Schema 2020-12.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": ["schema_version", "case", "provenance", "frames", "structure", "aerodynamics", "coupling", "flight_conditions", "flutter", "output", "integrity"],
+ "properties": {
+  "schema_version": {"const": "aeroelastic-case/1.1"},
+  "case": {
+   "type": "object", "additionalProperties": false, "required": ["id", "title", "kind", "description"],
+   "properties": {
+    "id": {"$ref": "#/$defs/id"},
+    "title": {"type": "string", "minLength": 1},
+    "kind": {"enum": ["benchmark", "synthetic", "project"], "description": "synthetic = architecture / software test data, never experimental validation"},
+    "description": {"type": "string", "minLength": 1},
+    "scope_notes": {"type": "array", "items": {"type": "string"}}
+   }
+  },
+  "provenance": {
+   "type": "object", "additionalProperties": false, "required": ["references", "inputs", "generated_by", "software"],
+   "properties": {
+    "references": {"type": "array", "items": {
+     "type": "object", "additionalProperties": false, "required": ["id", "citation"],
+     "properties": {"id": {"$ref": "#/$defs/id"}, "citation": {"type": "string", "minLength": 1}, "locator": {"type": "string"}}}},
+    "inputs": {"type": "array", "items": {
+     "type": "object", "additionalProperties": false, "required": ["id", "path", "sha256", "role", "class"],
+     "properties": {"id": {"$ref": "#/$defs/id"}, "path": {"$ref": "#/$defs/relpath"}, "sha256": {"$ref": "#/$defs/sha256"},
+                    "role": {"type": "string", "minLength": 1}, "class": {"$ref": "#/$defs/evidence_class"},
+                    "reference": {"$ref": "#/$defs/id"}}}},
+    "generated_by": {"type": "object", "additionalProperties": false, "required": ["tool"],
+                     "properties": {"tool": {"type": "string", "minLength": 1}, "note": {"type": "string"}}},
+    "software": {"type": "object", "additionalProperties": false, "required": ["solver_package", "solver_revision"],
+                 "properties": {"solver_package": {"type": "string"}, "solver_revision": {"type": "string"},
+                                "src_tree_sha256": {"$ref": "#/$defs/sha256"}}}
+   }
+  },
+  "frames": {
+   "type": "array", "description": "Right-handed Cartesian frames relative to a parent (root frame 'global', implicit). z = x_axis × y_axis.",
+   "items": {"type": "object", "additionalProperties": false, "required": ["id", "origin", "x_axis", "y_axis"],
+             "properties": {"id": {"$ref": "#/$defs/id"}, "parent": {"$ref": "#/$defs/id"}, "origin": {"$ref": "#/$defs/length3"},
+                            "x_axis": {"$ref": "#/$defs/vec3"}, "y_axis": {"$ref": "#/$defs/vec3"}, "description": {"type": "string"}}}
+  },
+  "structure": {
+   "type": "object", "additionalProperties": false, "required": ["frame", "modal_dataset", "modes", "damping", "boundary_conditions", "preload"],
+   "properties": {
+    "frame": {"$ref": "#/$defs/id"},
+    "modal_dataset": {
+     "type": "object", "additionalProperties": false,
+     "required": ["input", "format", "units", "rotation_representation", "point_count"],
+     "properties": {
+      "input": {"$ref": "#/$defs/id"},
+      "format": {"enum": ["agard-tm100492-modes-csv/1.0", "agard-m3-fem-modalset-npz/1", "aerocase-modal-npz/1", "aerocase-interface-field/1"]},
+      "units": {"type": "object", "additionalProperties": false, "required": ["length", "mass", "rotation"],
+                "properties": {"length": {"enum": ["m", "mm", "cm", "in", "ft"]}, "mass": {"enum": ["kg", "slug", "lbf*s^2/in"]},
+                               "rotation": {"const": "rad"}}},
+      "rotation_representation": {"enum": ["surface_slopes", "rotation_vector"],
+                                  "description": "surface_slopes: dw/dx, dw/dy in the structural frame (theta_x = +dw/dy, theta_y = -dw/dx)"},
+      "point_count": {"type": "integer", "minimum": 1},
+      "point_id_name": {"type": "string"},
+      "frequency_set": {"type": "string"}
+     }
+    },
+    "modes": {
+     "type": "object", "additionalProperties": false, "required": ["retained", "frequencies", "frequency_class", "normalization", "sign_convention"],
+     "properties": {
+      "retained": {"type": "array", "minItems": 1, "items": {"type": "integer", "minimum": 1}, "description": "dataset mode ids in the order used (permutations allowed)"},
+      "frequencies": {"$ref": "#/$defs/frequency_list"},
+      "frequency_class": {"$ref": "#/$defs/evidence_class"},
+      "normalization": {"type": "object", "additionalProperties": false, "required": ["convention", "modal_mass", "check"],
+                        "properties": {"convention": {"enum": ["unit_modal_mass"]}, "modal_mass": {"$ref": "#/$defs/mass"},
+                                       "check": {"enum": ["dataset_metadata", "lumped_mass_in_dataset", "not_available"]}}},
+      "sign_convention": {"type": "object", "additionalProperties": false, "required": ["rule"],
+                          "properties": {"rule": {"enum": ["as_provided", "aligned_to_reference_dataset"]},
+                                         "reference_input": {"$ref": "#/$defs/id"}, "note": {"type": "string"}}}
+     }
+    },
+    "damping": {"type": "object", "additionalProperties": false, "required": ["model"],
+                "properties": {"model": {"enum": ["none", "hysteretic_uniform"]}, "g": {"type": "number", "minimum": 0}}},
+    "boundary_conditions": {"type": "object", "additionalProperties": false, "required": ["description"],
+                            "properties": {"description": {"type": "string"},
+                                           "constrained_point_ids": {"type": "array", "items": {"type": "integer"}}}},
+    "preload": {"type": "object", "additionalProperties": false, "required": ["included"],
+                "properties": {"included": {"type": "boolean"}, "description": {"type": "string"}}}
+   }
+  },
+  "aerodynamics": {
+   "type": "object", "additionalProperties": false, "required": ["frame", "formulation", "reference", "surfaces", "mach_numbers", "reduced_frequencies"],
+   "properties": {
+    "frame": {"$ref": "#/$defs/id"},
+    "formulation": {"type": "object", "additionalProperties": false, "required": ["method", "kernel", "steady_part", "symmetry"],
+                    "properties": {"method": {"enum": ["dlm"]}, "kernel": {"enum": ["quartic", "parabolic"]},
+                                   "steady_part": {"enum": ["vlm"]}, "symmetry": {"enum": ["none", "symmetric", "antisymmetric"]}}},
+    "reference": {"type": "object", "additionalProperties": false, "required": ["semichord_b_ref"],
+                  "properties": {"semichord_b_ref": {"$ref": "#/$defs/length"}, "chord_ref": {"$ref": "#/$defs/length"},
+                                 "semispan_ref": {"$ref": "#/$defs/length"}, "area_ref": {"$ref": "#/$defs/area"},
+                                 "point": {"$ref": "#/$defs/length3"}, "note": {"type": "string"}}},
+    "surfaces": {"type": "array", "minItems": 1, "items": {
+     "type": "object", "additionalProperties": false, "required": ["id", "kind", "root_le", "root_chord", "tip_le", "tip_chord", "discretization"],
+     "properties": {"id": {"$ref": "#/$defs/id"}, "kind": {"enum": ["planar_trapezoid"]},
+                    "frame": {"$ref": "#/$defs/id", "description": "frame of the coordinates below (default: aerodynamics.frame); transformed to the aerodynamic frame"},
+                    "root_le": {"$ref": "#/$defs/length3"}, "root_chord": {"$ref": "#/$defs/length"},
+                    "tip_le": {"$ref": "#/$defs/length3"}, "tip_chord": {"$ref": "#/$defs/length"},
+                    "discretization": {"type": "object", "additionalProperties": false, "required": ["n_chord", "n_span", "chord_spacing", "span_spacing"],
+                                       "properties": {"n_chord": {"type": "integer", "minimum": 1}, "n_span": {"type": "integer", "minimum": 1},
+                                                      "chord_spacing": {"enum": ["uniform", "cosine"]}, "span_spacing": {"enum": ["uniform", "cosine"]}}}}}},
+    "mach_numbers": {"type": "array", "minItems": 1, "items": {"type": "number", "minimum": 0}},
+    "reduced_frequencies": {"type": "object", "additionalProperties": false, "required": ["definition", "values", "interpolation"],
+                            "properties": {"definition": {"const": "k = omega * b_ref / V"},
+                                           "values": {"type": "array", "minItems": 2, "items": {"type": "number", "minimum": 0}},
+                                           "interpolation": {"type": "object", "additionalProperties": false, "required": ["method", "low_k", "extrapolation"],
+                                                             "properties": {"method": {"enum": ["cubic", "pchip", "linear"]}, "low_k": {"enum": ["none", "klnk"]},
+                                                                            "extrapolation": {"const": "forbidden"}}}}}
+   }
+  },
+  "coupling": {
+   "type": "object", "additionalProperties": false, "required": ["method", "load_transfer", "excluded_points", "edge_augmentation", "quality_control"],
+   "properties": {
+    "method": {"enum": ["ips_rot", "ips", "grid"]},
+    "load_transfer": {"const": "transpose_of_displacement_spline"},
+    "excluded_points": {"enum": ["constrained", "none"]},
+    "edge_augmentation": {"type": "object", "additionalProperties": false, "required": ["enabled"],
+                          "properties": {"enabled": {"type": "boolean"}, "delta_fraction": {"type": "number", "exclusiveMinimum": 0},
+                                         "spacing_fraction": {"type": "number", "exclusiveMinimum": 0}}},
+    "quality_control": {"type": "object", "additionalProperties": false,
+                        "properties": {"max_interface_to_surface_distance": {"$ref": "#/$defs/length"},
+                                       "rigid_body_reproduction_tolerance": {"type": "number", "exclusiveMinimum": 0}}}
+   }
+  },
+  "flight_conditions": {
+   "type": "object", "additionalProperties": false, "required": ["states", "sweeps"],
+   "properties": {
+    "gas": {"type": "object", "additionalProperties": false, "required": ["gamma", "gas_constant"],
+            "properties": {"gamma": {"type": "number", "exclusiveMinimum": 1}, "gas_constant": {"$ref": "#/$defs/gas_constant"}}},
+    "states": {"type": "array", "minItems": 1, "items": {
+     "type": "object", "additionalProperties": false, "required": ["id", "mach", "density", "class"],
+     "properties": {"id": {"$ref": "#/$defs/id"}, "mach": {"type": "number", "minimum": 0}, "density": {"$ref": "#/$defs/density"},
+                    "speed_of_sound": {"$ref": "#/$defs/velocity"}, "temperature": {"$ref": "#/$defs/temperature"},
+                    "velocity": {"$ref": "#/$defs/velocity"}, "class": {"$ref": "#/$defs/evidence_class"},
+                    "source": {"type": "string"}, "scope": {"enum": ["validation", "extended", "limitation_only", "test"]}}}},
+    "sweeps": {"type": "array", "minItems": 1, "items": {
+     "type": "object", "additionalProperties": false, "required": ["id", "state", "convention"],
+     "properties": {"id": {"$ref": "#/$defs/id"}, "state": {"$ref": "#/$defs/id"},
+                    "convention": {"enum": ["fixed_mach_density_velocity_sweep", "matched_velocity_density_sweep"]},
+                    "velocity": {"type": "object", "additionalProperties": false, "required": ["start", "end", "step"],
+                                 "properties": {"start": {"oneOf": [{"const": "auto"}, {"$ref": "#/$defs/velocity"}]},
+                                                "end": {"$ref": "#/$defs/velocity"}, "step": {"$ref": "#/$defs/velocity"}}},
+                    "density_range": {"type": "object", "additionalProperties": false, "required": ["start", "end"],
+                                      "properties": {"start": {"$ref": "#/$defs/density"}, "end": {"$ref": "#/$defs/density"}}},
+                    "acknowledge_mach_velocity_decoupling": {"type": "boolean"},
+                    "note": {"type": "string"}}}}
+   }
+  },
+  "flutter": {
+   "type": "object", "additionalProperties": false, "required": ["method", "pk", "tracking", "crossings", "stability"],
+   "properties": {
+    "method": {"enum": ["pk"]},
+    "cross_checks": {"type": "array", "items": {"enum": ["k_method"]}},
+    "pk": {"type": "object", "additionalProperties": false, "required": ["tol_abs_k", "tol_rel_k", "max_iter", "oscillatory_tol"],
+           "properties": {"tol_abs_k": {"type": "number", "exclusiveMinimum": 0}, "tol_rel_k": {"type": "number", "minimum": 0},
+                          "max_iter": {"type": "integer", "minimum": 1}, "oscillatory_tol": {"type": "number", "exclusiveMinimum": 0}}},
+    "tracking": {"type": "object", "additionalProperties": false, "required": ["initialisation", "mac_min", "max_refine", "label_order"],
+                 "properties": {"initialisation": {"enum": ["density_continuation"]}, "continuation_steps": {"type": "integer", "minimum": 1},
+                                "mac_min": {"type": "number", "exclusiveMinimum": 0, "maximum": 1}, "max_refine": {"type": "integer", "minimum": 0},
+                                "label_order": {"enum": ["ascending_in_vacuo_frequency"]}, "v_start_margin": {"type": "number", "exclusiveMinimum": 1}}},
+    "crossings": {"type": "object", "additionalProperties": false, "required": ["inert_g_noise", "refinement"],
+                  "properties": {"inert_g_noise": {"type": "number", "exclusiveMinimum": 0}, "refinement": {"enum": ["brent"]}}},
+    "k_method": {"type": "object", "additionalProperties": false, "required": ["k_min", "n_k"],
+                 "properties": {"k_min": {"type": "number", "exclusiveMinimum": 0}, "n_k": {"type": "integer", "minimum": 2}}},
+    "stability": {"type": "object", "additionalProperties": false, "required": ["time_dependence", "damping_definition"],
+                  "properties": {"time_dependence": {"const": "exp(+i omega t)"}, "damping_definition": {"const": "g = 2 Re(p) / Im(p)"}}}
+   }
+  },
+  "output": {
+   "type": "object", "additionalProperties": false, "required": ["results", "formats"],
+   "properties": {
+    "results": {"type": "array", "minItems": 1, "items": {"enum": ["flutter_points", "vg_vf_curves", "pk_eigenvectors", "k_method_curves", "gaf_tables", "pressure_fields", "explorer_dataset"]}},
+    "formats": {"type": "array", "minItems": 1, "items": {"enum": ["json", "npz", "csv"]}},
+    "visualization": {"type": "object", "additionalProperties": false,
+                      "properties": {"explorer": {"type": "boolean"}, "pressure_negligible_ratio": {"type": "number", "exclusiveMinimum": 0, "maximum": 1}}},
+    "provenance": {"type": "object", "additionalProperties": false,
+                   "properties": {"record_git_commit": {"type": "boolean"}, "record_input_checksums": {"type": "boolean"}}}
+   }
+  },
+  "annotations": {
+   "type": "object", "description": "JSON pointer -> origin of a value: historical (adopted from the verified project record), new schema metadata, synthetic, or generic_import (produced by the M9.2 generic modal import)",
+   "additionalProperties": {"type": "object", "additionalProperties": false, "required": ["status", "source"],
+                            "properties": {"status": {"enum": ["historical", "new_schema_metadata", "synthetic", "generic_import"]}, "source": {"type": "string", "minLength": 1}}}
+  },
+  "integrity": {"type": "object", "additionalProperties": false, "required": ["canonical_sha256"],
+                "properties": {"canonical_sha256": {"$ref": "#/$defs/sha256"}}}
+ },
+ "$defs": {
+  "id": {"type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$"},
+  "relpath": {"type": "string", "minLength": 1, "description": "relative to the directory of the case file; forward slashes"},
+  "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+  "evidence_class": {"enum": ["EXP", "REF", "CAL", "DIG", "DER", "ASM", "TBD"], "description": "project evidence classes (CLAUDE.md §2); synthetic data are ASM in a case of kind 'synthetic'"},
+  "vec3": {"type": "array", "minItems": 3, "maxItems": 3, "items": {"type": "number"}},
+  "length": {"type": "object", "additionalProperties": false, "required": ["value", "unit"],
+             "properties": {"value": {"type": "number"}, "unit": {"enum": ["m", "mm", "cm", "in", "ft"]}}},
+  "length3": {"type": "object", "additionalProperties": false, "required": ["value", "unit"],
+              "properties": {"value": {"$ref": "#/$defs/vec3"}, "unit": {"enum": ["m", "mm", "cm", "in", "ft"]}}},
+  "area": {"type": "object", "additionalProperties": false, "required": ["value", "unit"],
+           "properties": {"value": {"type": "number"}, "unit": {"enum": ["m^2", "in^2", "ft^2"]}}},
+  "mass": {"type": "object", "additionalProperties": false, "required": ["value", "unit"],
+           "properties": {"value": {"type": "number"}, "unit": {"enum": ["kg", "slug", "lbf*s^2/in"]}}},
+  "frequency_list": {"type": "object", "additionalProperties": false, "required": ["value", "unit"],
+                     "properties": {"value": {"type": "array", "minItems": 1, "items": {"type": "number"}}, "unit": {"enum": ["Hz", "rad/s"]}}},
+  "velocity": {"type": "object", "additionalProperties": false, "required": ["value", "unit"],
+               "properties": {"value": {"type": "number"}, "unit": {"enum": ["m/s", "ft/s", "in/s", "km/h", "kn"]}}},
+  "density": {"type": "object", "additionalProperties": false, "required": ["value", "unit"],
+              "properties": {"value": {"type": "number"}, "unit": {"enum": ["kg/m^3", "slug/ft^3", "lbf*s^2/in^4"]}}},
+  "temperature": {"type": "object", "additionalProperties": false, "required": ["value", "unit"],
+                  "properties": {"value": {"type": "number"}, "unit": {"enum": ["K", "degR"]}}},
+  "gas_constant": {"type": "object", "additionalProperties": false, "required": ["value", "unit"],
+                   "properties": {"value": {"type": "number"}, "unit": {"enum": ["J/(kg*K)", "ft*lbf/(slug*degR)"]}}}
+ }
+}

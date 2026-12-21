@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=77.0.3"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "quiver-aeroelastic"
+version = "0.18.0.dev0"
+description = "Quiver: open-source, solver-agnostic aeroelastic analysis (VLM / DLM, modal coupling, p-k flutter)"
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE", "THIRD_PARTY_NOTICES.md", "LICENSES/*"]
+authors = [{ name = "Szymon Betliński" }]
+requires-python = ">=3.13"
+dependencies = ["numpy>=2.0", "scipy>=1.13", "matplotlib>=3.8"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Science/Research",
+    "Programming Language :: Python :: 3",
+    "Topic :: Scientific/Engineering :: Physics",
+    "Operating System :: Microsoft :: Windows",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=8"]
+desktop = ["pywebview==6.2.1"]
+
+# Installs the numerical engine (package agard_flutter) only. The case tools, the GUI, the examples and the reference
+# data in tools/, data/ and examples/ are not in the wheel: they run from a checkout of the repository (README.md).
+# Python 3.13 is the only qualified version; the exact tested environment is requirements.lock.txt.
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["agard_flutter*"]

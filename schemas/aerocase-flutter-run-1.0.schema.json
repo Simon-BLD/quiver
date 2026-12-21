@@ -1,0 +1,126 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "aerocase-flutter-run-1.0",
+ "title": "Case-driven flutter run configuration (M9.5)",
+ "description": "docs/flutter_execution.md. Paths relative to the run file. Every PHYSICAL input comes from the case; the run names what to execute, where matrices may come from, and explicit acknowledgements.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "schema",
+  "id",
+  "case",
+  "coupling",
+  "sweeps",
+  "aero_matrices",
+  "output"
+ ],
+ "properties": {
+  "schema": {
+   "const": "aerocase-flutter-run/1"
+  },
+  "id": {
+   "type": "string",
+   "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$"
+  },
+  "description": {
+   "type": "string",
+   "minLength": 1
+  },
+  "case": {
+   "type": "string",
+   "minLength": 1
+  },
+  "coupling": {
+   "type": "string",
+   "pattern": "\\.(coupling\\.json|coupling\\.npz)$",
+   "description": "M9.4 coupling spec (built in memory) or operator file (loaded with full verification)"
+  },
+  "sweeps": {
+   "type": "array",
+   "minItems": 1,
+   "items": {
+    "type": "string",
+    "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$"
+   }
+  },
+  "aero_matrices": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "sources",
+    "compute"
+   ],
+   "properties": {
+    "sources": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "kind",
+       "path"
+      ],
+      "properties": {
+       "kind": {
+        "enum": [
+         "legacy_registry",
+         "store"
+        ]
+       },
+       "path": {
+        "type": "string",
+        "minLength": 1
+       }
+      }
+     }
+    },
+    "compute": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "allowed",
+      "max_estimated_wall_s"
+     ],
+     "properties": {
+      "allowed": {
+       "type": "boolean"
+      },
+      "max_estimated_wall_s": {
+       "type": "number",
+       "exclusiveMinimum": 0
+      }
+     }
+    }
+   }
+  },
+  "acknowledgements": {
+   "type": "object",
+   "additionalProperties": false,
+   "properties": {
+    "unverified_dlm_geometry": {
+     "type": "boolean"
+    },
+    "structural_damping": {
+     "type": "boolean"
+    },
+    "reason": {
+     "type": "string",
+     "minLength": 1
+    }
+   }
+  },
+  "output": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "dir"
+   ],
+   "properties": {
+    "dir": {
+     "type": "string",
+     "minLength": 1
+    }
+   }
+  }
+ }
+}

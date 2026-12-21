@@ -1,0 +1,209 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "aerocase-coupling-1.0",
+ "title": "Metadata of an aerocase-coupling/1 operator file (M9.4)",
+ "description": "docs/coupling_generic.md \u00a76. Arrays: spline_points, data_map, coef, center, scale_L, point_j, point_l, phi_s, mode_id, freq_hz, interface_point_id, constrained, virtual_source (SHA-256 in array_sha256).",
+ "type": "object",
+ "required": [
+  "schema",
+  "generator",
+  "id",
+  "spec",
+  "method",
+  "dof_labels",
+  "n_real_points",
+  "n_virtual_points",
+  "load_model",
+  "inputs",
+  "conventions",
+  "normalisation",
+  "frames",
+  "quality",
+  "capability",
+  "ready_for_gaf",
+  "operator_sha256",
+  "array_sha256",
+  "consumption"
+ ],
+ "properties": {
+  "schema": {
+   "const": "aerocase-coupling/1"
+  },
+  "generator": {
+   "type": "string"
+  },
+  "id": {
+   "type": "string"
+  },
+  "spec": {
+   "type": "object"
+  },
+  "method": {
+   "enum": [
+    "ips",
+    "ips_r"
+   ]
+  },
+  "dof_labels": {
+   "type": "array",
+   "items": {
+    "enum": [
+     "w",
+     "dwdx",
+     "dwdy"
+    ]
+   },
+   "minItems": 1,
+   "maxItems": 3
+  },
+  "n_real_points": {
+   "type": "integer",
+   "minimum": 3
+  },
+  "n_virtual_points": {
+   "type": "integer",
+   "minimum": 0
+  },
+  "virtual_kind": {
+   "type": "array",
+   "items": {
+    "enum": [
+     "leading_edge",
+     "trailing_edge",
+     "tip",
+     "root"
+    ]
+   }
+  },
+  "load_model": {
+   "enum": [
+    "quarter_chord_point",
+    "quarter_chord_line",
+    "panel_area"
+   ]
+  },
+  "inputs": {
+   "type": "object",
+   "required": [
+    "interface_field",
+    "aero_mesh"
+   ],
+   "properties": {
+    "interface_field": {
+     "type": "object",
+     "required": [
+      "path",
+      "sha256"
+     ]
+    },
+    "aero_mesh": {
+     "type": "object",
+     "required": [
+      "path",
+      "sha256",
+      "id"
+     ]
+    }
+   }
+  },
+  "conventions": {
+   "type": "object",
+   "required": [
+    "frame",
+    "units",
+    "normalwash",
+    "loads",
+    "gaf",
+    "slopes"
+   ]
+  },
+  "normalisation": {
+   "type": "object",
+   "required": [
+    "status",
+    "production_eligible",
+    "statement"
+   ]
+  },
+  "frames": {
+   "type": "object",
+   "required": [
+    "rotation",
+    "translation_m",
+    "normal_sign",
+    "det",
+    "rule"
+   ]
+  },
+  "quality": {
+   "type": "object",
+   "required": [
+    "checks",
+    "tolerances",
+    "interface",
+    "coverage_geometric",
+    "coverage_spline",
+    "conditioning",
+    "rigid_body_reproduction",
+    "interpolation_residual_rel",
+    "leave_one_out_rel",
+    "slope_reconstruction",
+    "load_transfer",
+    "out_of_plane_fraction_per_mode",
+    "warnings",
+    "disclaimer"
+   ]
+  },
+  "capability": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "level",
+     "name",
+     "status",
+     "reasons"
+    ],
+    "properties": {
+     "level": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 8
+     },
+     "name": {
+      "type": "string"
+     },
+     "status": {
+      "type": "string"
+     },
+     "reasons": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     }
+    }
+   },
+   "minItems": 8,
+   "maxItems": 8
+  },
+  "ready_for_gaf": {
+   "type": "boolean"
+  },
+  "operator_sha256": {
+   "type": "object",
+   "required": [
+    "H_j",
+    "H_xj",
+    "H_yj",
+    "H_l"
+   ]
+  },
+  "array_sha256": {
+   "type": "object"
+  },
+  "consumption": {
+   "type": "string"
+  }
+ }
+}

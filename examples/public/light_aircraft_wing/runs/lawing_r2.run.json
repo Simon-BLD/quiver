@@ -1,0 +1,30 @@
+{
+ "schema": "aerocase-flutter-run/1",
+ "id": "lawing_r2",
+ "description": "Generic light-aircraft wing (synthetic example), DLM 16 x 32, quartic kernel, plain IPS. Numerical prediction of the stated model; not validated (no experiment exists).",
+ "case": "../lawing_r2.case.json",
+ "coupling": "../aero/lawing_r2_ips.coupling.json",
+ "sweeps": [
+  "vg_M0p3"
+ ],
+ "aero_matrices": {
+  "sources": [
+   {
+    "kind": "store",
+    "path": "../../../../work/examples/light_aircraft_wing/aero_matrices"
+   }
+  ],
+  "compute": {
+   "allowed": true,
+   "max_estimated_wall_s": 600
+  }
+ },
+ "acknowledgements": {
+  "unverified_dlm_geometry": true,
+  "structural_damping": false,
+  "reason": "synthetic example: the DLM of this tapered planform is available but not verified against an independent reference; results are labelled accordingly"
+ },
+ "output": {
+  "dir": "../../../../work/examples/light_aircraft_wing/r2"
+ }
+}

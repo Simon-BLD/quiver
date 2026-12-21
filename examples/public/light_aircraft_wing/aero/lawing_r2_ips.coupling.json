@@ -1,0 +1,33 @@
+{
+ "schema": "aerocase-coupling-spec/1",
+ "id": "lawing_r2_ips",
+ "description": "light-aircraft wing beam stations (six chordwise points each) on the DLM 16 x 32 mesh; plain IPS",
+ "interface_field": "../model/lawing.interface.npz",
+ "aero_mesh": "lawing_r2.aeromesh.npz",
+ "transform": {
+  "rotation": [
+   [
+    1.0,
+    0.0,
+    0.0
+   ],
+   [
+    0.0,
+    1.0,
+    0.0
+   ],
+   [
+    0.0,
+    0.0,
+    1.0
+   ]
+  ],
+  "translation_m": [
+   0.0,
+   0.0,
+   0.0
+  ]
+ },
+ "method": "ips",
+ "load_model": "quarter_chord_point"
+}

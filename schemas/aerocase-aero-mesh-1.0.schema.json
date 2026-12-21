@@ -1,0 +1,153 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "aerocase-aero-mesh/1",
+ "title": "Aerodynamic panel mesh metadata (meta_json of an aerocase-aero-mesh/1 NPZ), version 1",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "schema",
+  "generator",
+  "source",
+  "aero_frame",
+  "units",
+  "conventions",
+  "reference",
+  "surfaces",
+  "segment_keys",
+  "control_keys",
+  "counts",
+  "geometry_diagnostics",
+  "quality",
+  "dlm_planar",
+  "capability",
+  "array_sha256"
+ ],
+ "properties": {
+  "schema": {
+   "const": "aerocase-aero-mesh/1"
+  },
+  "generator": {
+   "type": "string"
+  },
+  "source": {
+   "type": "object",
+   "required": [
+    "id",
+    "path",
+    "sha256",
+    "schema_version"
+   ]
+  },
+  "aero_frame": {
+   "type": "object",
+   "required": [
+    "id",
+    "rotation_to_global",
+    "origin_global_m"
+   ]
+  },
+  "units": {
+   "type": "object",
+   "required": [
+    "length",
+    "area"
+   ],
+   "properties": {
+    "length": {
+     "const": "m"
+    },
+    "area": {
+     "const": "m^2"
+    }
+   }
+  },
+  "conventions": {
+   "type": "object"
+  },
+  "reference": {
+   "type": "object"
+  },
+  "surfaces": {
+   "type": "array",
+   "minItems": 1,
+   "items": {
+    "type": "object",
+    "required": [
+     "id",
+     "stations",
+     "segments",
+     "bands"
+    ]
+   }
+  },
+  "segment_keys": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   }
+  },
+  "control_keys": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   }
+  },
+  "counts": {
+   "type": "object",
+   "required": [
+    "panels",
+    "nodes"
+   ]
+  },
+  "geometry_diagnostics": {
+   "type": "array"
+  },
+  "quality": {
+   "type": "object",
+   "required": [
+    "valid",
+    "convergence"
+   ]
+  },
+  "dlm_planar": {
+   "type": "object",
+   "required": [
+    "suitable",
+    "reasons"
+   ]
+  },
+  "coverage": {
+   "type": "object"
+  },
+  "control_surface_capability": {
+   "type": "object"
+  },
+  "capability": {
+   "type": "array",
+   "minItems": 7,
+   "maxItems": 7
+  },
+  "agard_equivalent": {
+   "type": "boolean",
+   "description": "corners bitwise equal to agard_mesh(32, 64)"
+  },
+  "geometry_sources": {
+   "type": "object",
+   "description": "structural geometry sources (id -> format, path, sha256)"
+  },
+  "expected_codes": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   },
+   "description": "negative examples only"
+  },
+  "array_sha256": {
+   "type": "object",
+   "additionalProperties": {
+    "type": "string",
+    "pattern": "^[0-9a-f]{64}$"
+   }
+  }
+ }
+}

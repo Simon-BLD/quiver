@@ -1,0 +1,61 @@
+{
+ "schema": "aerocase-calculix-import/1",
+ "dataset": {
+  "id": "synthetic_swept_plate_m9_2",
+  "structural_model_id": "synthetic swept S8 plate (ASM, M9.2)",
+  "description": "Assumed modes in CalculiX layout; mm-t-s; rotated CAD frame; PGM != 1."
+ },
+ "files": {
+  "frd": {
+   "path": "plate.frd",
+   "sha256": "31ad460b626ccd408fe930ed9ce48e3d2c12137a77eaf104b302a01a6efa6324"
+  },
+  "inp": {
+   "path": "plate.inp",
+   "sha256": "31d3a8f73539b45229692cbbf7440839c29bd9e53e14da457bcbfaa3890c62de"
+  },
+  "dat": {
+   "path": "plate.dat",
+   "sha256": "0714f44fca920930196e539e1f1f71ef0406707a59337b2022cf547784074b8b"
+  }
+ },
+ "units": {
+  "length": "mm",
+  "mass": "t"
+ },
+ "frame": {
+  "rotation": [
+   [
+    0.8130186879010577,
+    0.5112918471750422,
+    -0.2785341274170473
+   ],
+   [
+    -0.45375913575998295,
+    0.856168221462352,
+    0.24714089761175967
+   ],
+   [
+    0.36483319453963614,
+    -0.07454276336658207,
+    0.928084110731176
+   ]
+  ],
+  "origin": {
+   "value": [
+    -774.3875487766406,
+    824.3985686148619,
+    -538.1365294843612
+   ],
+   "unit": "mm"
+  }
+ },
+ "normalization": {
+  "evidence": [
+   "frd_generalized_mass",
+   "dat_participation",
+   "deck_mass"
+  ]
+ },
+ "sign_convention": "largest_component_positive"
+}

@@ -1,0 +1,435 @@
+{
+ "schema_version": "aeroelastic-case/1.2",
+ "case": {
+  "id": "synthetic_swept_plate_m9_3_segmented",
+  "title": "Synthetic swept tapered plate: segmented aerodynamic surface from the rotated CAD deck (M9.3 Case B)",
+  "kind": "synthetic",
+  "description": "Case B of M9.3: the M9.2 synthetic plate with its aerodynamic surface defined from deck node ids in the rotated CAD frame (mm). Synthetic test data; never validation evidence.",
+  "scope_notes": [
+   "synthetic test data only",
+   "assumed mode shapes; frequencies assigned, not computed"
+  ]
+ },
+ "provenance": {
+  "references": [
+   {
+    "id": "M9_2",
+    "citation": "project milestone M9.2 synthetic import case",
+    "locator": "tools/m9_2/build_synthetic_plate.py"
+   }
+  ],
+  "inputs": [
+   {
+    "id": "modes",
+    "path": "plate_interface.npz",
+    "sha256": "6fcbfba4eff893492dadf415a11ec717f1b98218000f1e2567e3a286f4830119",
+    "role": "interface field (aerocase-interface-field/1) of the imported synthetic plate",
+    "class": "ASM",
+    "reference": "M9_2"
+   }
+  ],
+  "generated_by": {
+   "tool": "tools/m9_2/build_synthetic_plate.py"
+  },
+  "software": {
+   "solver_package": "none (configuration only)",
+   "solver_revision": "not executed"
+  }
+ },
+ "frames": [
+  {
+   "id": "aero",
+   "origin": {
+    "value": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "unit": "m"
+   },
+   "x_axis": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "y_axis": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "description": "aerodynamic frame = canonical structural frame of the import (plate in z = 0, root LE at the origin)"
+  },
+  {
+   "id": "struct",
+   "parent": "aero",
+   "origin": {
+    "value": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "unit": "m"
+   },
+   "x_axis": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "y_axis": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "description": "interface-field frame (the CAD frame of the deck is mapped by the import specification)"
+  },
+  {
+   "id": "cad",
+   "parent": "aero",
+   "origin": {
+    "value": [
+     -774.3875487766406,
+     824.3985686148619,
+     -538.1365294843612
+    ],
+    "unit": "mm"
+   },
+   "x_axis": [
+    0.8130186879010577,
+    -0.45375913575998295,
+    0.36483319453963614
+   ],
+   "y_axis": [
+    0.5112918471750422,
+    0.856168221462352,
+    -0.07454276336658207
+   ],
+   "description": "CAD frame of plate.inp (from plate.calculix.json: p_aero = o + R p_cad)"
+  }
+ ],
+ "structure": {
+  "frame": "struct",
+  "modal_dataset": {
+   "input": "modes",
+   "format": "aerocase-interface-field/1",
+   "units": {
+    "length": "m",
+    "mass": "kg",
+    "rotation": "rad"
+   },
+   "rotation_representation": "surface_slopes",
+   "point_count": 77,
+   "point_id_name": "deck node id"
+  },
+  "modes": {
+   "retained": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "frequencies": {
+    "value": [
+     11.0,
+     38.5,
+     61.0,
+     120.0
+    ],
+    "unit": "Hz"
+   },
+   "frequency_class": "ASM",
+   "normalization": {
+    "convention": "unit_modal_mass",
+    "modal_mass": {
+     "value": 1.0,
+     "unit": "kg"
+    },
+    "check": "dataset_metadata"
+   },
+   "sign_convention": {
+    "rule": "as_provided",
+    "note": "display rule largest_component_positive applied at import"
+   }
+  },
+  "damping": {
+   "model": "hysteretic_uniform",
+   "g": 0.02
+  },
+  "boundary_conditions": {
+   "description": "clamped root (NSET ROOT, *BOUNDARY 1-6)",
+   "constrained_point_ids": [
+    1,
+    3,
+    5,
+    7,
+    9,
+    11,
+    13
+   ]
+  },
+  "preload": {
+   "included": false
+  }
+ },
+ "aerodynamics": {
+  "frame": "aero",
+  "formulation": {
+   "method": "dlm",
+   "kernel": "parabolic",
+   "steady_part": "vlm",
+   "symmetry": "symmetric"
+  },
+  "reference": {
+   "semichord_b_ref": {
+    "value": 0.1625,
+    "unit": "m"
+   },
+   "chord_ref": {
+    "value": 0.325,
+    "unit": "m"
+   },
+   "semispan_ref": {
+    "value": 0.9,
+    "unit": "m"
+   },
+   "area_ref": {
+    "value": 0.2925,
+    "unit": "m^2"
+   },
+   "note": "b_ref = half the mean geometric chord (a choice for this plate)"
+  },
+  "surfaces": [
+   {
+    "id": "plate",
+    "kind": "segmented",
+    "role": "wing",
+    "reference_surface": {
+     "definition": "shell_midsurface",
+     "note": "S8 midsurface"
+    },
+    "chordwise": {
+     "bands": [
+      {
+       "n": 8,
+       "spacing": "uniform"
+      }
+     ]
+    },
+    "stations": [
+     {
+      "id": "root",
+      "le": {
+       "node": 1,
+       "source": "deck"
+      },
+      "te": {
+       "node": 13,
+       "source": "deck"
+      }
+     },
+     {
+      "id": "tip",
+      "le": {
+       "node": 201,
+       "source": "deck"
+      },
+      "te": {
+       "node": 213,
+       "source": "deck"
+      }
+     }
+    ],
+    "segments": [
+     {
+      "id": "s1",
+      "stations": [
+       "root",
+       "tip"
+      ],
+      "n_span": 16,
+      "span_spacing": "uniform"
+     }
+    ]
+   }
+  ],
+  "mach_numbers": [
+   0.3,
+   0.5
+  ],
+  "reduced_frequencies": {
+   "definition": "k = omega * b_ref / V",
+   "values": [
+    0.0,
+    0.02,
+    0.05,
+    0.1,
+    0.2,
+    0.4,
+    0.7,
+    1.0,
+    1.5
+   ],
+   "interpolation": {
+    "method": "pchip",
+    "low_k": "none",
+    "extrapolation": "forbidden"
+   }
+  },
+  "geometry_sources": [
+   {
+    "id": "deck",
+    "format": "calculix-inp",
+    "path": "plate.inp",
+    "sha256": "31d3a8f73539b45229692cbbf7440839c29bd9e53e14da457bcbfaa3890c62de",
+    "frame": "cad",
+    "length_unit": "mm",
+    "description": "synthetic S8 deck in the rotated CAD frame"
+   }
+  ]
+ },
+ "coupling": {
+  "method": "ips",
+  "load_transfer": "transpose_of_displacement_spline",
+  "excluded_points": "constrained",
+  "edge_augmentation": {
+   "enabled": false
+  },
+  "quality_control": {
+   "max_interface_to_surface_distance": {
+    "value": 1e-06,
+    "unit": "m"
+   },
+   "rigid_body_reproduction_tolerance": 1e-08
+  }
+ },
+ "flight_conditions": {
+  "gas": {
+   "gamma": 1.4,
+   "gas_constant": {
+    "value": 1716.49,
+    "unit": "ft*lbf/(slug*degR)"
+   }
+  },
+  "states": [
+   {
+    "id": "low_alt_M0p3",
+    "mach": 0.3,
+    "density": {
+     "value": 0.0023769,
+     "unit": "slug/ft^3"
+    },
+    "temperature": {
+     "value": 518.67,
+     "unit": "degR"
+    },
+    "class": "ASM",
+    "source": "assumed atmosphere (synthetic)",
+    "scope": "test"
+   },
+   {
+    "id": "alt_M0p5",
+    "mach": 0.5,
+    "density": {
+     "value": 0.6,
+     "unit": "kg/m^3"
+    },
+    "speed_of_sound": {
+     "value": 320.5,
+     "unit": "m/s"
+    },
+    "class": "ASM",
+    "source": "assumed atmosphere (synthetic)",
+    "scope": "test"
+   }
+  ],
+  "sweeps": [
+   {
+    "id": "matched_M0p3",
+    "state": "low_alt_M0p3",
+    "convention": "matched_velocity_density_sweep",
+    "density_range": {
+     "start": {
+      "value": 0.0001,
+      "unit": "slug/ft^3"
+     },
+     "end": {
+      "value": 0.004,
+      "unit": "slug/ft^3"
+     }
+    },
+    "note": "V = M a fixed by the state; density swept (altitude-like at fixed Mach and speed of sound)"
+   },
+   {
+    "id": "vg_M0p5",
+    "state": "alt_M0p5",
+    "convention": "fixed_mach_density_velocity_sweep",
+    "velocity": {
+     "start": {
+      "value": 20.0,
+      "unit": "m/s"
+     },
+     "end": {
+      "value": 400.0,
+      "unit": "m/s"
+     },
+     "step": {
+      "value": 5.0,
+      "unit": "m/s"
+     }
+    },
+    "acknowledge_mach_velocity_decoupling": true,
+    "note": "V-g diagram at fixed aerodynamics; matched point V = 160.25 m/s"
+   }
+  ]
+ },
+ "flutter": {
+  "method": "pk",
+  "pk": {
+   "tol_abs_k": 1e-10,
+   "tol_rel_k": 1e-09,
+   "max_iter": 100,
+   "oscillatory_tol": 1e-09
+  },
+  "tracking": {
+   "initialisation": "density_continuation",
+   "continuation_steps": 10,
+   "mac_min": 0.85,
+   "max_refine": 8,
+   "label_order": "ascending_in_vacuo_frequency"
+  },
+  "crossings": {
+   "inert_g_noise": 1e-09,
+   "refinement": "brent"
+  },
+  "stability": {
+   "time_dependence": "exp(+i omega t)",
+   "damping_definition": "g = 2 Re(p) / Im(p)"
+  }
+ },
+ "output": {
+  "results": [
+   "flutter_points",
+   "vg_vf_curves"
+  ],
+  "formats": [
+   "json",
+   "csv"
+  ]
+ },
+ "annotations": {
+  "/structure": {
+   "status": "synthetic",
+   "source": "tools/m9_2/build_synthetic_plate.py (ASM)"
+  },
+  "/aerodynamics": {
+   "status": "synthetic",
+   "source": "tools/m9_3/build_aero_meshes.py (ASM)"
+  },
+  "/flight_conditions": {
+   "status": "synthetic",
+   "source": "assumed atmosphere (M9.1 synthetic case)"
+  }
+ },
+ "integrity": {
+  "canonical_sha256": "706bc4c33ebd8c33d12efb9f8802300395106c528568ced76a7c8ec395c40bf0"
+ }
+}

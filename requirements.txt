@@ -1,0 +1,6 @@
+# Direct dependencies (installed in the project .venv on 2026-11-23, authorised for M2).
+# Exact resolved set: requirements.lock.txt
+numpy==2.5.5
+scipy==1.18.1
+matplotlib==3.11.2
+pytest==9.2.0

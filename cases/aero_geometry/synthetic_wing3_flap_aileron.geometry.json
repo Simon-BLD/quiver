@@ -1,0 +1,317 @@
+{
+ "aerodynamics": {
+  "formulation": {
+   "symmetry": "symmetric"
+  },
+  "frame": "wing",
+  "reduced_frequencies": {
+   "values": [
+    0.0,
+    1.0
+   ]
+  },
+  "reference": {
+   "note": "synthetic choice",
+   "semichord_b_ref": {
+    "unit": "m",
+    "value": 0.7
+   }
+  },
+  "surfaces": [
+   {
+    "chordwise": {
+     "bands": [
+      {
+       "n": 6,
+       "spacing": "uniform"
+      },
+      {
+       "n": 2,
+       "spacing": "uniform"
+      }
+     ],
+     "chord_breaks": [
+      0.72
+     ]
+    },
+    "control_surfaces": [
+     {
+      "description": "inboard plain flap, hinge at 72 % chord",
+      "hinge_break": 0,
+      "id": "flap",
+      "stations": [
+       "root",
+       "kink1"
+      ],
+      "type": "flap"
+     },
+     {
+      "description": "outboard aileron, hinge at 75 % chord",
+      "hinge_axis": [
+       {
+        "coordinates": {
+         "unit": "m",
+         "value": [
+          1.7,
+          3.5,
+          0.0
+         ]
+        },
+        "label": "aileron hinge inboard"
+       },
+       {
+        "coordinates": {
+         "unit": "m",
+         "value": [
+          2.05,
+          5.5,
+          0.0
+         ]
+        },
+        "label": "aileron hinge outboard"
+       }
+      ],
+      "hinge_break": 0,
+      "id": "aileron",
+      "stations": [
+       "kink2",
+       "tip"
+      ],
+      "type": "aileron"
+     }
+    ],
+    "id": "wing",
+    "kind": "segmented",
+    "role": "wing",
+    "segments": [
+     {
+      "id": "inboard",
+      "n_span": 4,
+      "span_spacing": "uniform",
+      "stations": [
+       "root",
+       "kink1"
+      ]
+     },
+     {
+      "id": "mid",
+      "n_span": 6,
+      "span_spacing": "uniform",
+      "stations": [
+       "kink1",
+       "kink2"
+      ]
+     },
+     {
+      "id": "outboard",
+      "n_span": 6,
+      "span_spacing": "cosine",
+      "stations": [
+       "kink2",
+       "tip"
+      ]
+     }
+    ],
+    "stations": [
+     {
+      "chord": {
+       "unit": "m",
+       "value": 2.0
+      },
+      "id": "root",
+      "le": {
+       "coordinates": {
+        "unit": "m",
+        "value": [
+         0.0,
+         0.0,
+         0.0
+        ]
+       }
+      }
+     },
+     {
+      "chord": {
+       "unit": "m",
+       "value": 1.6
+      },
+      "id": "kink1",
+      "le": {
+       "coordinates": {
+        "unit": "m",
+        "value": [
+         0.3,
+         1.5,
+         0.0
+        ]
+       }
+      }
+     },
+     {
+      "chord": {
+       "unit": "m",
+       "value": 1.2
+      },
+      "chord_breaks": [
+       0.75
+      ],
+      "id": "kink2",
+      "le": {
+       "coordinates": {
+        "unit": "m",
+        "value": [
+         0.8,
+         3.5,
+         0.0
+        ]
+       }
+      }
+     },
+     {
+      "chord": {
+       "unit": "m",
+       "value": 0.6
+      },
+      "chord_breaks": [
+       0.75
+      ],
+      "id": "tip",
+      "le": {
+       "coordinates": {
+        "unit": "m",
+        "value": [
+         1.6,
+         5.5,
+         0.0
+        ]
+       }
+      }
+     }
+    ]
+   },
+   {
+    "chordwise": {
+     "bands": [
+      {
+       "n": 4,
+       "spacing": "uniform"
+      },
+      {
+       "n": 2,
+       "spacing": "uniform"
+      }
+     ],
+     "chord_breaks": [
+      0.7
+     ]
+    },
+    "control_surfaces": [
+     {
+      "hinge_break": 0,
+      "id": "elevator",
+      "stations": [
+       "root",
+       "tip"
+      ],
+      "type": "elevator"
+     }
+    ],
+    "id": "htail",
+    "kind": "segmented",
+    "role": "horizontal_tail",
+    "segments": [
+     {
+      "id": "s1",
+      "n_span": 5,
+      "span_spacing": "uniform",
+      "stations": [
+       "root",
+       "tip"
+      ]
+     }
+    ],
+    "stations": [
+     {
+      "chord": {
+       "unit": "m",
+       "value": 1.2
+      },
+      "id": "root",
+      "le": {
+       "coordinates": {
+        "unit": "m",
+        "value": [
+         6.0,
+         0.0,
+         0.5
+        ]
+       }
+      }
+     },
+     {
+      "chord": {
+       "unit": "m",
+       "value": 0.6
+      },
+      "id": "tip",
+      "le": {
+       "coordinates": {
+        "unit": "m",
+        "value": [
+         6.6,
+         2.0,
+         0.5
+        ]
+       }
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "description": "Case C and control-surface topology demonstration (geometry only): three segments with different sweep and taper, chordwise bands aligned with the hinge lines, a flap, an aileron (declared hinge axis checked against the mesh) and a horizontal tail with an elevator.",
+ "frames": [
+  {
+   "description": "project frame: x aft, y outboard, z up, origin root leading edge (CLAUDE.md §3)",
+   "id": "wing",
+   "origin": {
+    "unit": "m",
+    "value": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "x_axis": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "y_axis": [
+    0.0,
+    1.0,
+    0.0
+   ]
+  }
+ ],
+ "id": "synthetic_wing3_flap_aileron",
+ "kind": "synthetic",
+ "provenance": {
+  "notes": [
+   "all dimensions are synthetic (ASM); no aerodynamic, control-surface or structural data is implied",
+   "multi-surface DLM, deflected control surfaces and flap gaps are NOT verified (capability levels 2 and 3)"
+  ],
+  "parameter_classes": {
+   "all": "ASM"
+  },
+  "references": [
+   {
+    "citation": "project milestone M9.3 synthetic geometry",
+    "id": "M9_3",
+    "locator": "tools/m9_3/build_aero_meshes.py"
+   }
+  ]
+ },
+ "schema_version": "aerocase-aero-geometry/1.0",
+ "title": "Synthetic three-segment swept wing with flap and aileron, plus horizontal tail"
+}

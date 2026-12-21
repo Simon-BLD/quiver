@@ -1,0 +1,22 @@
+{
+ "generators": [
+  {
+   "commit": "21d536858698368a2e7ee6f08163c3a89f893cd5",
+   "commit_date": "2026-12-06T04:42:05+01:00",
+   "compute_fingerprint_sha256": "c487c673b1fb59c7c32c7c3cf176da5392c5894d68416ef8b7777827d14211f0",
+   "generator_sha256": "2059383669624d2cc9c5255ef859f095b1815ba53474ee8c25a3552f66db26ff",
+   "record_kind": "structural_dof_aero_matrix/1"
+  },
+  {
+   "commit": "db2ec1830cc9fd1aaac29f5b3c8e290eb94f3580",
+   "commit_date": "2026-12-18T01:19:36+01:00",
+   "compute_fingerprint_sha256": "c487c673b1fb59c7c32c7c3cf176da5392c5894d68416ef8b7777827d14211f0",
+   "generator_sha256": "89161d1318e66ec242cffb492f835ed7e84e632fa4f98109beb7d25b76ce9c0f",
+   "record_kind": "structural_dof_aero_matrix/1"
+  }
+ ],
+ "operator_algorithm": "Qss=H_l^T diag(A_p n_z) A(M,k)^-1 (H_xj + i k/b_ref H_j); assemble_aic + LU/1",
+ "rule": "a kind-/1 entry is admissible for read-only lookup only if its generator_sha256 is listed here AND the listed compute fingerprint equals the current one; uncommitted writers are never listed",
+ "schema": "aerocase-legacy-generators/1",
+ "source": "git blobs of tools/aerocase/aeromatrix.py (tools/m11_3/build_legacy_generators.py)"
+}

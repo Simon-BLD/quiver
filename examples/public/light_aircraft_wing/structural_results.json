@@ -1,0 +1,293 @@
+{
+ "schema": "quiver-example-structural-results/1",
+ "example": "light_aircraft_wing",
+ "modes_hz": [
+  5.6438838720938245,
+  26.357233683479382,
+  29.022706912215487,
+  63.11259656860184,
+  70.36951624037926,
+  103.32875234367705,
+  129.43048958315546,
+  146.89341812093386
+ ],
+ "checks": {
+  "S1_uniform_vs_exact": {
+   "elements": 40,
+   "f_fe_hz": [
+    4.671021183527721,
+    20.332557933371998,
+    29.27279375492919,
+    61.02903316419352,
+    81.96474379705064,
+    101.81963401781223
+   ],
+   "f_exact_hz": [
+    4.671021155688417,
+    20.331251519761107,
+    29.27278990381097,
+    60.99375455928332,
+    81.96465935589262,
+    101.65625759880554
+   ],
+   "kind": [
+    "bending",
+    "torsion",
+    "bending",
+    "torsion",
+    "bending",
+    "torsion"
+   ],
+   "rel_error": [
+    5.96000360175708e-09,
+    6.425642856378033e-05,
+    1.3155965761235677e-07,
+    0.0005783970041706166,
+    1.0302142250395718e-06,
+    0.001607145717005265
+   ],
+   "limit": [
+    1.0060517064067535e-08,
+    9.638285547938824e-05,
+    3.9511622600371977e-07,
+    0.0008674456993144943,
+    3.0977752818940846e-06,
+    0.0024095713869847065
+   ],
+   "pass": true
+  },
+  "S2_convergence": {
+   "f_hz": {
+    "40": [
+     5.6438838720938245,
+     26.357233683479382,
+     29.022706912215487,
+     63.11259656860184,
+     70.36951624037926,
+     103.32875234367705
+    ],
+    "80": [
+     5.643883304949817,
+     26.357048188770598,
+     29.021754009715178,
+     63.0922077760717,
+     70.36019870727733,
+     103.21468275693572
+    ],
+    "160": [
+     5.643882977329521,
+     26.35700236859499,
+     29.02151573963825,
+     63.08710739992035,
+     70.35787967849478,
+     103.18616739582107
+    ]
+   },
+   "rel_40_vs_160": [
+    1.585370048573509e-07,
+    8.776221254391814e-06,
+    4.104446466279832e-05,
+    0.0004040313422504216,
+    0.00016539102567691977,
+    0.001381822306753877
+   ],
+   "rel_80_vs_160": [
+    5.8048740037008884e-08,
+    1.7384441131085282e-06,
+    8.210118281448686e-06,
+    8.08465685233628e-05,
+    3.296047000200808e-05,
+    0.00027634867961756626
+   ],
+   "limit_40_vs_160": 0.001,
+   "pass": true
+  },
+  "S3_orthonormality": {
+   "max_abs_PhiT_M_Phi_minus_I": 1.5392952569814232e-15,
+   "max_offdiag_PhiT_K_Phi_over_max_diag": 6.919116673288413e-12,
+   "limit": 1e-10,
+   "pass": true,
+   "reported_max_offdiag_PhiT_K_Phi_over_sqrt_diag_product": 1.0893789166959339e-10,
+   "reported_max_relative_eigenpair_residual": 9.99526317394296e-09
+  }
+ },
+ "integration": {
+  "schema": "quiver-example-summary/1",
+  "example": "light_aircraft_wing",
+  "modal_import": {
+   "importer": "aerocase.importers.import_csv",
+   "n_points": 246,
+   "freq_hz": [
+    5.6438838720938245,
+    26.357233683479382,
+    29.022706912215487,
+    63.11259656860184,
+    70.36951624037926,
+    103.32875234367705,
+    129.43048958315546,
+    146.89341812093386
+   ],
+   "normalization": "unit modal mass by construction (scipy.linalg.eigh: Phi^T M Phi = I; check S3)",
+   "production_eligible": true
+  },
+  "readiness_ips": "coupling_ready",
+  "meshes": {
+   "baseline": {
+    "boxes": [
+     8,
+     16
+    ],
+    "mesh": "aero/lawing_baseline.aeromesh.npz",
+    "panel_area_m2": 5.85,
+    "planform_area_m2": 5.8500000000000005,
+    "coupling_ladder": [
+     {
+      "level": 1,
+      "name": "case_valid",
+      "reasons": [],
+      "status": "pass"
+     },
+     {
+      "level": 2,
+      "name": "structural_dataset_valid",
+      "reasons": [
+       "geometry specification: no structural modal dataset (structure points, if any, are used for geometric diagnostics only)"
+      ],
+      "status": "not_applicable"
+     },
+     {
+      "level": 3,
+      "name": "aero_geometry_valid",
+      "reasons": [],
+      "status": "pass"
+     },
+     {
+      "level": 4,
+      "name": "mesh_generated_quality_checked",
+      "reasons": [
+       "convergence: not_assessed (requires an aerodynamic refinement study; geometry only)"
+      ],
+      "status": "pass"
+     },
+     {
+      "level": 5,
+      "name": "suitable_for_current_planar_dlm",
+      "reasons": [
+       "single planar horizontal surface accepted by AeroMesh.check(); no DLM verification for this geometry"
+      ],
+      "status": "available_unverified"
+     },
+     {
+      "level": 6,
+      "name": "structurally_aerodynamically_compatible",
+      "reasons": [
+       "no structural points"
+      ],
+      "status": "not_applicable"
+     },
+     {
+      "level": 7,
+      "name": "structurally_aerodynamically_coupled_ready_for_gaf",
+      "status": "pass_with_warnings",
+      "reasons": [
+       "all coupling checks pass (G, S, L); operators ready for the frozen GAF",
+       "DLM for this geometry is available but unverified (level 5)",
+       "warning: surface 'wing': root coverage gap 0.123 mean chords (> 0.1)"
+      ]
+     },
+     {
+      "level": 8,
+      "name": "flutter_executable",
+      "status": "unavailable",
+      "reasons": [
+       "no case-driven GAF / flutter execution path for generic cases (M9.5)"
+      ]
+     }
+    ],
+    "rigid_body_reproduction_max_abs": {
+     "heave": 8.881784197001252e-13,
+     "pitch_about_ea": 6.552952624971908e-13
+    },
+    "C1_pass": true
+   },
+   "r2": {
+    "boxes": [
+     16,
+     32
+    ],
+    "mesh": "aero/lawing_r2.aeromesh.npz",
+    "panel_area_m2": 5.8500000000000005,
+    "planform_area_m2": 5.8500000000000005,
+    "coupling_ladder": [
+     {
+      "level": 1,
+      "name": "case_valid",
+      "reasons": [],
+      "status": "pass"
+     },
+     {
+      "level": 2,
+      "name": "structural_dataset_valid",
+      "reasons": [
+       "geometry specification: no structural modal dataset (structure points, if any, are used for geometric diagnostics only)"
+      ],
+      "status": "not_applicable"
+     },
+     {
+      "level": 3,
+      "name": "aero_geometry_valid",
+      "reasons": [],
+      "status": "pass"
+     },
+     {
+      "level": 4,
+      "name": "mesh_generated_quality_checked",
+      "reasons": [
+       "convergence: not_assessed (requires an aerodynamic refinement study; geometry only)"
+      ],
+      "status": "pass"
+     },
+     {
+      "level": 5,
+      "name": "suitable_for_current_planar_dlm",
+      "reasons": [
+       "single planar horizontal surface accepted by AeroMesh.check(); no DLM verification for this geometry"
+      ],
+      "status": "available_unverified"
+     },
+     {
+      "level": 6,
+      "name": "structurally_aerodynamically_compatible",
+      "reasons": [
+       "no structural points"
+      ],
+      "status": "not_applicable"
+     },
+     {
+      "level": 7,
+      "name": "structurally_aerodynamically_coupled_ready_for_gaf",
+      "status": "pass_with_warnings",
+      "reasons": [
+       "all coupling checks pass (G, S, L); operators ready for the frozen GAF",
+       "DLM for this geometry is available but unverified (level 5)",
+       "warning: surface 'wing': root coverage gap 0.123 mean chords (> 0.1)"
+      ]
+     },
+     {
+      "level": 8,
+      "name": "flutter_executable",
+      "status": "unavailable",
+      "reasons": [
+       "no case-driven GAF / flutter execution path for generic cases (M9.5)"
+      ]
+     }
+    ],
+    "rigid_body_reproduction_max_abs": {
+     "heave": 2.185363001672158e-12,
+     "pitch_about_ea": 9.11160036309866e-13
+    },
+    "C1_pass": true
+   }
+  }
+ }
+}

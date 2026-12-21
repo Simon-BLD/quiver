@@ -1,0 +1,135 @@
+{
+ "schema": "quiver-example-parameters/1",
+ "id": "light_aircraft_wing",
+ "title": "Generic light-aircraft cantilever wing (original synthetic example)",
+ "status": "SYNTHETIC: every value is an engineering assumption (class ASM) of the Quiver project, chosen on 2026-12-21 before any aeroelastic computation of this model. It is not a model of any existing aircraft and no experimental data exist for it.",
+ "frame": "x aft, y outboard, z up; origin at the root leading edge; pitch (twist) positive nose-up about +y",
+ "rules": [
+  "The structural and aerodynamic parameters below were fixed before the first flutter run and were not changed afterwards.",
+  "The retained modes, the reduced-frequency table and the velocity range were chosen from the structural frequencies only (see choice_rules), never from a flutter result."
+ ],
+ "geometry": {
+  "semispan": {
+   "value": 4.5,
+   "unit": "m",
+   "class": "ASM",
+   "note": "wing panel from the clamped root (fuselage side) to the tip; span class of two-seat light aircraft"
+  },
+  "root_chord": {
+   "value": 1.6,
+   "unit": "m",
+   "class": "ASM"
+  },
+  "tip_chord": {
+   "value": 1.0,
+   "unit": "m",
+   "class": "ASM",
+   "note": "taper ratio 0.625, linear chord distribution"
+  },
+  "elastic_axis_chord_fraction": {
+   "value": 0.4,
+   "unit": "-",
+   "class": "ASM",
+   "note": "the elastic axis (40 % of the local chord) is a straight unswept line x = 0.40 c_root"
+  },
+  "centre_of_gravity_chord_fraction": {
+   "value": 0.45,
+   "unit": "-",
+   "class": "ASM",
+   "note": "section centre of gravity 5 % of the local chord aft of the elastic axis"
+  }
+ },
+ "section_properties_at_root": {
+  "mass_per_length": {
+   "value": 14.0,
+   "unit": "kg/m",
+   "class": "ASM",
+   "scaling": "(c/c_root)^2"
+  },
+  "radius_of_gyration_about_cg_chord_fraction": {
+   "value": 0.25,
+   "unit": "-",
+   "class": "ASM",
+   "note": "r_cg = 0.25 c(y); I_alpha,EA = m (r_cg^2 + e^2)"
+  },
+  "bending_stiffness_EI": {
+   "value": 400000.0,
+   "unit": "N m^2",
+   "class": "ASM",
+   "scaling": "(c/c_root)^4"
+  },
+  "torsional_stiffness_GJ": {
+   "value": 300000.0,
+   "unit": "N m^2",
+   "class": "ASM",
+   "scaling": "(c/c_root)^4"
+  },
+  "scaling_note": "geometrically similar sections at constant thickness-to-chord and wall-thickness ratios: mass per length ~ c^2, stiffness and polar inertia ~ c^4 (ASM)"
+ },
+ "structural_model": {
+  "type": "Euler-Bernoulli bending + Saint-Venant torsion beam on the elastic axis, inertial bending-torsion coupling through the centre-of-gravity offset; finite elements: cubic Hermite (w, dw/dy) and linear (twist); consistent mass; 5-point Gauss quadrature (exact for the polynomial property laws)",
+  "elements": 40,
+  "boundary_condition": "clamped root: w = dw/dy = twist = 0 at y = 0",
+  "not_modelled": [
+   "chordwise flexibility",
+   "in-plane (fore-aft) bending",
+   "shear deformation",
+   "warping restraint",
+   "fuel, control surfaces, engines or stores"
+  ]
+ },
+ "air": {
+  "density": {
+   "value": 1.225,
+   "unit": "kg/m^3",
+   "class": "REF",
+   "note": "ISA sea level"
+  },
+  "speed_of_sound": {
+   "value": 340.29,
+   "unit": "m/s",
+   "class": "REF",
+   "note": "ISA sea level"
+  },
+  "mach": {
+   "value": 0.3,
+   "unit": "-",
+   "class": "ASM",
+   "note": "fixed-Mach velocity sweep; aerodynamics and speed are decoupled (acknowledged)"
+  }
+ },
+ "damping": {
+  "structural_g": {
+   "value": 0.0,
+   "unit": "-",
+   "class": "ASM",
+   "note": "no structural damping (an assumption of this example; its effect on the flutter speed is not studied here)"
+  }
+ },
+ "aerodynamics": {
+  "method": "planar doublet-lattice method, quartic kernel, symmetric half model",
+  "b_ref": {
+   "value": 0.65,
+   "unit": "m",
+   "class": "DER",
+   "note": "half of the mean geometric chord (1.3 m)"
+  },
+  "meshes": {
+   "baseline": [
+    8,
+    16
+   ],
+   "r2": [
+    16,
+    32
+   ],
+   "note": "chordwise x spanwise boxes, uniform"
+  },
+  "coupling": "plain infinite-plate spline on six chordwise points (0, 0.2, 0.4, 0.6, 0.8 and 1.0 of the local chord; rigid chord) of every beam station; loads by the transpose of the displacement spline"
+ },
+ "choice_rules": {
+  "retained_modes": "the first four modes",
+  "reduced_frequency_table": "0 ... 4.0 (the k-table of the project's other planar examples); automatic V_start keeps k(mode) <= k_max for every retained mode",
+  "velocity_range": "automatic start, end 250 m/s, step 1 m/s"
+ }
+}

@@ -1,0 +1,933 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "aerocase-aero-geometry/1.0",
+ "title": "Aerodynamic lifting-surface geometry specification, version 1.0 (M9.3)",
+ "description": "Geometry only: lifting surfaces, frames, reference quantities and optional structural points for geometric diagnostics. No modal, aerodynamic or flutter data. Representation in this schema does NOT mean aerodynamic support: see the capability ladder of tools/aerocase/aeroprep.py.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "schema_version",
+  "id",
+  "title",
+  "kind",
+  "description",
+  "provenance",
+  "frames",
+  "aerodynamics"
+ ],
+ "properties": {
+  "schema_version": {
+   "const": "aerocase-aero-geometry/1.0"
+  },
+  "id": {
+   "$ref": "#/$defs/id"
+  },
+  "title": {
+   "type": "string",
+   "minLength": 1
+  },
+  "kind": {
+   "enum": [
+    "benchmark",
+    "synthetic",
+    "project",
+    "negative_example"
+   ]
+  },
+  "description": {
+   "type": "string",
+   "minLength": 1
+  },
+  "provenance": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "references",
+    "notes"
+   ],
+   "properties": {
+    "references": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "id",
+       "citation"
+      ],
+      "properties": {
+       "id": {
+        "$ref": "#/$defs/id"
+       },
+       "citation": {
+        "type": "string",
+        "minLength": 1
+       },
+       "locator": {
+        "type": "string"
+       }
+      }
+     }
+    },
+    "notes": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "parameter_classes": {
+     "type": "object",
+     "additionalProperties": {
+      "enum": [
+       "EXP",
+       "REF",
+       "CAL",
+       "DIG",
+       "DER",
+       "ASM",
+       "TBD"
+      ]
+     }
+    }
+   }
+  },
+  "frames": {
+   "type": "array",
+   "description": "Right-handed Cartesian frames relative to a parent (root frame 'global', implicit). z = x_axis × y_axis.",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "id",
+     "origin",
+     "x_axis",
+     "y_axis"
+    ],
+    "properties": {
+     "id": {
+      "$ref": "#/$defs/id"
+     },
+     "parent": {
+      "$ref": "#/$defs/id"
+     },
+     "origin": {
+      "$ref": "#/$defs/length3"
+     },
+     "x_axis": {
+      "$ref": "#/$defs/vec3"
+     },
+     "y_axis": {
+      "$ref": "#/$defs/vec3"
+     },
+     "description": {
+      "type": "string"
+     }
+    }
+   }
+  },
+  "aerodynamics": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "frame",
+    "surfaces"
+   ],
+   "properties": {
+    "frame": {
+     "$ref": "#/$defs/id"
+    },
+    "reference": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "semichord_b_ref"
+     ],
+     "properties": {
+      "semichord_b_ref": {
+       "$ref": "#/$defs/length"
+      },
+      "chord_ref": {
+       "$ref": "#/$defs/length"
+      },
+      "semispan_ref": {
+       "$ref": "#/$defs/length"
+      },
+      "area_ref": {
+       "$ref": "#/$defs/area"
+      },
+      "point": {
+       "$ref": "#/$defs/length3"
+      },
+      "note": {
+       "type": "string"
+      }
+     }
+    },
+    "formulation": {
+     "type": "object",
+     "additionalProperties": false,
+     "properties": {
+      "symmetry": {
+       "enum": [
+        "none",
+        "symmetric",
+        "antisymmetric"
+       ]
+      }
+     }
+    },
+    "reduced_frequencies": {
+     "type": "object",
+     "additionalProperties": false,
+     "properties": {
+      "values": {
+       "type": "array",
+       "items": {
+        "type": "number",
+        "minimum": 0
+       }
+      }
+     }
+    },
+    "geometry_sources": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/geometry_source"
+     }
+    },
+    "surfaces": {
+     "type": "array",
+     "minItems": 1,
+     "items": {
+      "oneOf": [
+       {
+        "$ref": "#/$defs/planar_trapezoid_surface"
+       },
+       {
+        "$ref": "#/$defs/segmented_surface"
+       }
+      ]
+     }
+    }
+   }
+  },
+  "structure_points": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "source"
+   ],
+   "description": "points for geometric coverage diagnostics only (never for coupling)",
+   "properties": {
+    "source": {
+     "$ref": "#/$defs/id"
+    },
+    "node_set": {
+     "type": "string"
+    }
+   }
+  },
+  "expected": {
+   "type": "object",
+   "description": "negative examples: diagnostic codes that must be reported",
+   "additionalProperties": false,
+   "properties": {
+    "codes": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    }
+   }
+  }
+ },
+ "$defs": {
+  "area": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "value",
+    "unit"
+   ],
+   "properties": {
+    "value": {
+     "type": "number"
+    },
+    "unit": {
+     "enum": [
+      "m^2",
+      "in^2",
+      "ft^2"
+     ]
+    }
+   }
+  },
+  "chord_break": {
+   "oneOf": [
+    {
+     "$ref": "#/$defs/fraction"
+    },
+    {
+     "$ref": "#/$defs/point"
+    }
+   ]
+  },
+  "density": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "value",
+    "unit"
+   ],
+   "properties": {
+    "value": {
+     "type": "number"
+    },
+    "unit": {
+     "enum": [
+      "kg/m^3",
+      "slug/ft^3",
+      "lbf*s^2/in^4"
+     ]
+    }
+   }
+  },
+  "evidence_class": {
+   "enum": [
+    "EXP",
+    "REF",
+    "CAL",
+    "DIG",
+    "DER",
+    "ASM",
+    "TBD"
+   ],
+   "description": "project evidence classes (CLAUDE.md §2); synthetic data are ASM in a case of kind 'synthetic'"
+  },
+  "fraction": {
+   "type": "number",
+   "exclusiveMinimum": 0,
+   "exclusiveMaximum": 1
+  },
+  "frequency_list": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "value",
+    "unit"
+   ],
+   "properties": {
+    "value": {
+     "type": "array",
+     "minItems": 1,
+     "items": {
+      "type": "number"
+     }
+    },
+    "unit": {
+     "enum": [
+      "Hz",
+      "rad/s"
+     ]
+    }
+   }
+  },
+  "gas_constant": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "value",
+    "unit"
+   ],
+   "properties": {
+    "value": {
+     "type": "number"
+    },
+    "unit": {
+     "enum": [
+      "J/(kg*K)",
+      "ft*lbf/(slug*degR)"
+     ]
+    }
+   }
+  },
+  "geometry_source": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "id",
+    "format",
+    "path",
+    "sha256",
+    "frame"
+   ],
+   "description": "structural geometry used ONLY to locate reference points (never displacements or coupling data)",
+   "properties": {
+    "id": {
+     "$ref": "#/$defs/id"
+    },
+    "format": {
+     "enum": [
+      "calculix-inp",
+      "aerocase-interface-field/1"
+     ]
+    },
+    "path": {
+     "$ref": "#/$defs/relpath"
+    },
+    "sha256": {
+     "$ref": "#/$defs/sha256"
+    },
+    "frame": {
+     "$ref": "#/$defs/id"
+    },
+    "length_unit": {
+     "enum": [
+      "m",
+      "mm",
+      "cm",
+      "in",
+      "ft"
+     ]
+    },
+    "description": {
+     "type": "string"
+    }
+   }
+  },
+  "id": {
+   "type": "string",
+   "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$"
+  },
+  "length": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "value",
+    "unit"
+   ],
+   "properties": {
+    "value": {
+     "type": "number"
+    },
+    "unit": {
+     "enum": [
+      "m",
+      "mm",
+      "cm",
+      "in",
+      "ft"
+     ]
+    }
+   }
+  },
+  "length3": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "value",
+    "unit"
+   ],
+   "properties": {
+    "value": {
+     "$ref": "#/$defs/vec3"
+    },
+    "unit": {
+     "enum": [
+      "m",
+      "mm",
+      "cm",
+      "in",
+      "ft"
+     ]
+    }
+   }
+  },
+  "mass": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "value",
+    "unit"
+   ],
+   "properties": {
+    "value": {
+     "type": "number"
+    },
+    "unit": {
+     "enum": [
+      "kg",
+      "slug",
+      "lbf*s^2/in"
+     ]
+    }
+   }
+  },
+  "planar_trapezoid_surface": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "id",
+    "kind",
+    "root_le",
+    "root_chord",
+    "tip_le",
+    "tip_chord",
+    "discretization"
+   ],
+   "properties": {
+    "id": {
+     "$ref": "#/$defs/id"
+    },
+    "kind": {
+     "enum": [
+      "planar_trapezoid"
+     ]
+    },
+    "frame": {
+     "$ref": "#/$defs/id",
+     "description": "frame of the coordinates below (default: aerodynamics.frame); transformed to the aerodynamic frame"
+    },
+    "root_le": {
+     "$ref": "#/$defs/length3"
+    },
+    "root_chord": {
+     "$ref": "#/$defs/length"
+    },
+    "tip_le": {
+     "$ref": "#/$defs/length3"
+    },
+    "tip_chord": {
+     "$ref": "#/$defs/length"
+    },
+    "discretization": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "n_chord",
+      "n_span",
+      "chord_spacing",
+      "span_spacing"
+     ],
+     "properties": {
+      "n_chord": {
+       "type": "integer",
+       "minimum": 1
+      },
+      "n_span": {
+       "type": "integer",
+       "minimum": 1
+      },
+      "chord_spacing": {
+       "enum": [
+        "uniform",
+        "cosine"
+       ]
+      },
+      "span_spacing": {
+       "enum": [
+        "uniform",
+        "cosine"
+       ]
+      }
+     }
+    }
+   }
+  },
+  "point": {
+   "description": "reference point: coordinates in a frame, or a structural node selection (node, node group, node set; reduction centroid). Points need not coincide with FE nodes.",
+   "oneOf": [
+    {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "coordinates"
+     ],
+     "properties": {
+      "coordinates": {
+       "$ref": "#/$defs/length3"
+      },
+      "frame": {
+       "$ref": "#/$defs/id"
+      },
+      "label": {
+       "type": "string",
+       "description": "free label (e.g. for a GUI selection)"
+      }
+     }
+    },
+    {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "node",
+      "source"
+     ],
+     "properties": {
+      "node": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "source": {
+       "$ref": "#/$defs/id"
+      },
+      "label": {
+       "type": "string",
+       "description": "free label (e.g. for a GUI selection)"
+      }
+     }
+    },
+    {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "node_group",
+      "source",
+      "reduction"
+     ],
+     "properties": {
+      "node_group": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "minimum": 0
+       }
+      },
+      "source": {
+       "$ref": "#/$defs/id"
+      },
+      "reduction": {
+       "enum": [
+        "centroid"
+       ]
+      },
+      "label": {
+       "type": "string",
+       "description": "free label (e.g. for a GUI selection)"
+      }
+     }
+    },
+    {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "node_set",
+      "source",
+      "reduction"
+     ],
+     "properties": {
+      "node_set": {
+       "type": "string",
+       "minLength": 1
+      },
+      "source": {
+       "$ref": "#/$defs/id"
+      },
+      "reduction": {
+       "enum": [
+        "centroid"
+       ]
+      },
+      "label": {
+       "type": "string",
+       "description": "free label (e.g. for a GUI selection)"
+      }
+     }
+    }
+   ]
+  },
+  "relpath": {
+   "type": "string",
+   "minLength": 1,
+   "description": "relative to the directory of the case file; forward slashes"
+  },
+  "segmented_surface": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "id",
+    "kind",
+    "chordwise",
+    "stations",
+    "segments"
+   ],
+   "properties": {
+    "id": {
+     "$ref": "#/$defs/id"
+    },
+    "kind": {
+     "const": "segmented"
+    },
+    "role": {
+     "enum": [
+      "wing",
+      "horizontal_tail",
+      "vertical_tail",
+      "canard",
+      "other"
+     ]
+    },
+    "frame": {
+     "$ref": "#/$defs/id",
+     "description": "default frame of coordinate points (default: aerodynamics.frame)"
+    },
+    "freestream_direction": {
+     "$ref": "#/$defs/vec3",
+     "description": "in the aerodynamic frame; the current DLM needs +x"
+    },
+    "reference_surface": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "definition"
+     ],
+     "properties": {
+      "definition": {
+       "enum": [
+        "planform",
+        "mean_surface",
+        "shell_midsurface",
+        "user"
+       ]
+      },
+      "note": {
+       "type": "string"
+      }
+     }
+    },
+    "chordwise": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "bands"
+     ],
+     "properties": {
+      "bands": {
+       "type": "array",
+       "minItems": 1,
+       "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+         "n",
+         "spacing"
+        ],
+        "properties": {
+         "n": {
+          "type": "integer",
+          "minimum": 1
+         },
+         "spacing": {
+          "$ref": "#/$defs/spacing"
+         }
+        }
+       }
+      },
+      "chord_breaks": {
+       "type": "array",
+       "items": {
+        "$ref": "#/$defs/fraction"
+       },
+       "description": "default band-boundary fractions of every station"
+      }
+     }
+    },
+    "stations": {
+     "type": "array",
+     "minItems": 2,
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "id",
+       "le"
+      ],
+      "oneOf": [
+       {
+        "required": [
+         "chord"
+        ]
+       },
+       {
+        "required": [
+         "te"
+        ]
+       }
+      ],
+      "properties": {
+       "id": {
+        "$ref": "#/$defs/id"
+       },
+       "le": {
+        "$ref": "#/$defs/point"
+       },
+       "te": {
+        "$ref": "#/$defs/point"
+       },
+       "chord": {
+        "$ref": "#/$defs/length"
+       },
+       "chord_breaks": {
+        "type": "array",
+        "items": {
+         "$ref": "#/$defs/chord_break"
+        }
+       },
+       "label": {
+        "type": "string",
+        "description": "free label (e.g. for a GUI selection)"
+       }
+      }
+     }
+    },
+    "segments": {
+     "type": "array",
+     "minItems": 1,
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "id",
+       "stations",
+       "n_span",
+       "span_spacing"
+      ],
+      "properties": {
+       "id": {
+        "$ref": "#/$defs/id"
+       },
+       "stations": {
+        "type": "array",
+        "minItems": 2,
+        "maxItems": 2,
+        "items": {
+         "$ref": "#/$defs/id"
+        }
+       },
+       "n_span": {
+        "type": "integer",
+        "minimum": 1
+       },
+       "span_spacing": {
+        "$ref": "#/$defs/spacing"
+       }
+      }
+     }
+    },
+    "control_surfaces": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "id",
+       "type",
+       "stations",
+       "hinge_break"
+      ],
+      "properties": {
+       "id": {
+        "$ref": "#/$defs/id"
+       },
+       "type": {
+        "enum": [
+         "flap",
+         "aileron",
+         "elevator",
+         "rudder",
+         "tab",
+         "other"
+        ]
+       },
+       "stations": {
+        "type": "array",
+        "minItems": 2,
+        "maxItems": 2,
+        "items": {
+         "$ref": "#/$defs/id"
+        },
+        "description": "spanwise extent: two stations of the chain"
+       },
+       "hinge_break": {
+        "type": "integer",
+        "minimum": 0,
+        "description": "index of the chord break used as hinge line; the movable part is aft of it"
+       },
+       "hinge_axis": {
+        "type": "array",
+        "minItems": 2,
+        "maxItems": 2,
+        "items": {
+         "$ref": "#/$defs/point"
+        },
+        "description": "optional declared hinge-axis points, checked against the mesh"
+       },
+       "description": {
+        "type": "string"
+       }
+      }
+     }
+    }
+   }
+  },
+  "sha256": {
+   "type": "string",
+   "pattern": "^[0-9a-f]{64}$"
+  },
+  "spacing": {
+   "enum": [
+    "uniform",
+    "cosine"
+   ]
+  },
+  "temperature": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "value",
+    "unit"
+   ],
+   "properties": {
+    "value": {
+     "type": "number"
+    },
+    "unit": {
+     "enum": [
+      "K",
+      "degR"
+     ]
+    }
+   }
+  },
+  "vec3": {
+   "type": "array",
+   "minItems": 3,
+   "maxItems": 3,
+   "items": {
+    "type": "number"
+   }
+  },
+  "velocity": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "value",
+    "unit"
+   ],
+   "properties": {
+    "value": {
+     "type": "number"
+    },
+    "unit": {
+     "enum": [
+      "m/s",
+      "ft/s",
+      "in/s",
+      "km/h",
+      "kn"
+     ]
+    }
+   }
+  }
+ }
+}

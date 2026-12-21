@@ -1,0 +1,394 @@
+{
+ "schema_version": "aeroelastic-case/1.2",
+ "case": {
+  "id": "lawing_baseline",
+  "title": "Generic light-aircraft wing (synthetic), beam FE modes, DLM 8 x 16",
+  "kind": "synthetic",
+  "description": "Original synthetic example of the Quiver project. A numerical prediction of the stated model; no experiment exists, so it is neither validated nor a design statement for any aircraft.",
+  "scope_notes": [
+   "synthetic example (no experimental data)",
+   "planar DLM, no thickness",
+   "beam model: no chordwise or in-plane flexibility"
+  ]
+ },
+ "provenance": {
+  "references": [
+   {
+    "id": "params",
+    "citation": "examples/public/light_aircraft_wing/params.json",
+    "locator": "params.json"
+   }
+  ],
+  "inputs": [
+   {
+    "id": "modes",
+    "path": "model/lawing.interface.npz",
+    "sha256": "8029e887109501d55751e675fbf1e67cc7422b0e3143154d58d67774d6f04b1c",
+    "role": "interface field of the beam finite-element model (generate.py)",
+    "class": "DER",
+    "reference": "params"
+   }
+  ],
+  "generated_by": {
+   "tool": "examples/public/light_aircraft_wing/generate.py"
+  },
+  "software": {
+   "solver_package": "Quiver generic flutter driver",
+   "solver_revision": "src/ of this repository"
+  }
+ },
+ "frames": [
+  {
+   "id": "aero",
+   "origin": {
+    "value": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "unit": "m"
+   },
+   "x_axis": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "y_axis": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "description": "x aft, y outboard, z up, origin root leading edge"
+  },
+  {
+   "id": "struct",
+   "parent": "aero",
+   "origin": {
+    "value": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "unit": "m"
+   },
+   "x_axis": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "y_axis": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "description": "structural frame = aerodynamic frame"
+  }
+ ],
+ "structure": {
+  "frame": "struct",
+  "modal_dataset": {
+   "input": "modes",
+   "format": "aerocase-interface-field/1",
+   "units": {
+    "length": "m",
+    "mass": "kg",
+    "rotation": "rad"
+   },
+   "rotation_representation": "surface_slopes",
+   "point_count": 246,
+   "point_id_name": "station point id"
+  },
+  "modes": {
+   "retained": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "frequencies": {
+    "value": [
+     5.6438838720938245,
+     26.357233683479382,
+     29.022706912215487,
+     63.11259656860184
+    ],
+    "unit": "Hz"
+   },
+   "frequency_class": "DER",
+   "normalization": {
+    "convention": "unit_modal_mass",
+    "modal_mass": {
+     "value": 1.0,
+     "unit": "kg"
+    },
+    "check": "dataset_metadata"
+   },
+   "sign_convention": {
+    "rule": "as_provided",
+    "note": "largest entry of each mode vector positive"
+   }
+  },
+  "damping": {
+   "model": "hysteretic_uniform",
+   "g": 0.0
+  },
+  "preload": {
+   "included": false
+  },
+  "boundary_conditions": {
+   "description": "clamped root (station 0: w = dw/dy = twist = 0)",
+   "constrained_point_ids": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ]
+  }
+ },
+ "aerodynamics": {
+  "frame": "aero",
+  "formulation": {
+   "method": "dlm",
+   "kernel": "quartic",
+   "steady_part": "vlm",
+   "symmetry": "symmetric"
+  },
+  "reference": {
+   "semichord_b_ref": {
+    "value": 0.65,
+    "unit": "m"
+   },
+   "chord_ref": {
+    "value": 1.3,
+    "unit": "m"
+   },
+   "semispan_ref": {
+    "value": 4.5,
+    "unit": "m"
+   },
+   "area_ref": {
+    "value": 5.8500000000000005,
+    "unit": "m^2"
+   },
+   "note": "b_ref = half of the mean geometric chord (DER)"
+  },
+  "surfaces": [
+   {
+    "id": "wing",
+    "kind": "segmented",
+    "role": "wing",
+    "reference_surface": {
+     "definition": "planform",
+     "note": "planar mean surface z = 0"
+    },
+    "chordwise": {
+     "bands": [
+      {
+       "n": 8,
+       "spacing": "uniform"
+      }
+     ]
+    },
+    "stations": [
+     {
+      "id": "root",
+      "chord": {
+       "value": 1.6,
+       "unit": "m"
+      },
+      "le": {
+       "coordinates": {
+        "value": [
+         0.0,
+         0.0,
+         0.0
+        ],
+        "unit": "m"
+       }
+      }
+     },
+     {
+      "id": "tip",
+      "chord": {
+       "value": 1.0,
+       "unit": "m"
+      },
+      "le": {
+       "coordinates": {
+        "value": [
+         0.2400000000000001,
+         4.5,
+         0.0
+        ],
+        "unit": "m"
+       }
+      }
+     }
+    ],
+    "segments": [
+     {
+      "id": "s1",
+      "stations": [
+       "root",
+       "tip"
+      ],
+      "n_span": 16,
+      "span_spacing": "uniform"
+     }
+    ]
+   }
+  ],
+  "mach_numbers": [
+   0.3
+  ],
+  "reduced_frequencies": {
+   "definition": "k = omega * b_ref / V",
+   "values": [
+    0.0,
+    0.02,
+    0.05,
+    0.1,
+    0.2,
+    0.3,
+    0.4,
+    0.5,
+    0.6,
+    0.8,
+    1.0,
+    1.25,
+    1.5,
+    2.0,
+    2.5,
+    3.0,
+    4.0
+   ],
+   "interpolation": {
+    "method": "pchip",
+    "low_k": "none",
+    "extrapolation": "forbidden"
+   }
+  }
+ },
+ "coupling": {
+  "method": "ips",
+  "load_transfer": "transpose_of_displacement_spline",
+  "excluded_points": "constrained",
+  "edge_augmentation": {
+   "enabled": false
+  },
+  "quality_control": {
+   "max_interface_to_surface_distance": {
+    "value": 1e-06,
+    "unit": "m"
+   },
+   "rigid_body_reproduction_tolerance": 1e-08
+  }
+ },
+ "flight_conditions": {
+  "gas": {
+   "gamma": 1.4,
+   "gas_constant": {
+    "value": 287.05,
+    "unit": "J/(kg*K)"
+   }
+  },
+  "states": [
+   {
+    "id": "sea_level_M0p3",
+    "mach": 0.3,
+    "density": {
+     "value": 1.225,
+     "unit": "kg/m^3"
+    },
+    "speed_of_sound": {
+     "value": 340.29,
+     "unit": "m/s"
+    },
+    "class": "ASM",
+    "source": "ISA sea level; Mach fixed for the sweep (params.json)",
+    "scope": "test"
+   }
+  ],
+  "sweeps": [
+   {
+    "id": "vg_M0p3",
+    "state": "sea_level_M0p3",
+    "convention": "fixed_mach_density_velocity_sweep",
+    "velocity": {
+     "start": "auto",
+     "end": {
+      "value": 250.0,
+      "unit": "m/s"
+     },
+     "step": {
+      "value": 1.0,
+      "unit": "m/s"
+     }
+    },
+    "acknowledge_mach_velocity_decoupling": true,
+    "note": "V-g sweep at fixed Mach 0.3 and sea-level density"
+   }
+  ]
+ },
+ "flutter": {
+  "method": "pk",
+  "cross_checks": [
+   "k_method"
+  ],
+  "pk": {
+   "tol_abs_k": 1e-12,
+   "tol_rel_k": 1e-11,
+   "max_iter": 200,
+   "oscillatory_tol": 1e-09
+  },
+  "tracking": {
+   "initialisation": "density_continuation",
+   "continuation_steps": 20,
+   "mac_min": 0.9,
+   "max_refine": 10,
+   "label_order": "ascending_in_vacuo_frequency",
+   "v_start_margin": 1.15
+  },
+  "crossings": {
+   "inert_g_noise": 1e-09,
+   "refinement": "brent"
+  },
+  "k_method": {
+   "k_min": 0.01,
+   "n_k": 400
+  },
+  "stability": {
+   "time_dependence": "exp(+i omega t)",
+   "damping_definition": "g = 2 Re(p) / Im(p)"
+  }
+ },
+ "output": {
+  "results": [
+   "flutter_points",
+   "vg_vf_curves"
+  ],
+  "formats": [
+   "json",
+   "csv"
+  ]
+ },
+ "annotations": {
+  "/structure": {
+   "status": "generic_import",
+   "source": "beam FE of this example (params.json)"
+  },
+  "/aerodynamics": {
+   "status": "new_schema_metadata",
+   "source": "planar DLM discretisation and k grid (params.json)"
+  },
+  "/flight_conditions": {
+   "status": "new_schema_metadata",
+   "source": "ISA sea level; Mach ASM"
+  }
+ },
+ "integrity": {
+  "canonical_sha256": "2d04eefbcd669e9890a485536c0e7a40d8f861b2cb407a3cdaf6907eb0fa20ca"
+ }
+}
